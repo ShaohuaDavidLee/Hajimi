@@ -1,0 +1,34 @@
+<view class="mine-page page-safe-top safe-bottom">
+  <view class="mine-header"><text>我的</text><button class="icon-circle">•••</button></view>
+  <view class="content">
+    <text class="eyebrow">这个家庭</text>
+    <view class="family-summary">
+      <view class="family-grid">
+        <kimi-avatar wx:for="{{profiles}}" wx:key="id" avatar-key="{{item.avatarKey}}" size="100" />
+      </view>
+      <view class="family-copy">
+        <text class="family-name">基米一家</text>
+        <text class="family-count">2个微信 · 4位家庭成员</text>
+        <button bindtap="inviteFamily">邀请另一个微信加入</button>
+        <text class="family-note">孩子无需微信账号；两位家长共同管理</text>
+      </view>
+    </view>
+
+    <view class="section-heading"><text>家庭成员</text><text>点按设为本机默认</text></view>
+    <button class="member-row" wx:for="{{profiles}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseProfile">
+      <kimi-avatar avatar-key="{{item.avatarKey}}" size="94" selected="{{item.id === activeProfile.id}}" />
+      <view><text class="member-name">{{item.name}}</text><text class="member-detail">{{item.detail}}</text></view>
+      <text class="default-tag" wx:if="{{item.id === activeProfile.id}}">本机默认</text>
+      <text class="arrow">›</text>
+    </button>
+
+    <view class="settings">
+      <text class="settings-title">使用设置</text>
+      <button bindtap="showPrivacy"><text class="setting-icon">▣</text><text>儿童与隐私</text><text class="arrow">›</text></button>
+      <button bindtap="showDifficulty"><text class="setting-icon">◖</text><text>声音与英语难度</text><text class="setting-value">{{activeProfile.name}}</text><text class="arrow">›</text></button>
+      <text class="settings-title data-title">数据</text>
+      <button bindtap="clearData"><text class="setting-icon">▤</text><text>对话记录与删除</text><text class="arrow">›</text></button>
+    </view>
+  </view>
+  <view class="toast" wx:if="{{toast}}">{{toast}}</view>
+</view>

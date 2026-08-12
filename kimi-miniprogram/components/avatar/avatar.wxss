@@ -1,0 +1,15 @@
+.avatar {
+  display: block;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: #fff1db;
+  background-repeat: no-repeat;
+  background-size: 200% 200%;
+  box-sizing: border-box;
+}
+
+.avatar-selected {
+  border: 5rpx solid #ff7658;
+  box-shadow: 0 0 0 5rpx #fffaf5;
+}

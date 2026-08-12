@@ -1,0 +1,50 @@
+<view class="recommend-page page-safe-top safe-bottom" wx:if="{{result}}">
+  <view class="custom-nav">
+    <button bindtap="goBack">‹</button>
+    <text>我找到了</text>
+    <view></view>
+  </view>
+
+  <view class="content">
+    <view class="heard-card">
+      <text class="bubble-mark">●</text>
+      <text class="muted">你刚才说：</text>
+      <text class="heard-text">{{result.originalText}}</text>
+    </view>
+
+    <view class="story-summary">
+      <kimi-avatar kind="character" avatar-key="{{result.characters[0].avatarKey}}" size="150" />
+      <view>
+        <text class="story-title">{{result.source.title}}</text>
+        <text class="story-text">{{result.source.summary}}</text>
+        <text class="story-ref">{{result.source.ref}}</text>
+      </view>
+    </view>
+
+    <view class="recommend-heading">
+      <text>想和谁聊？</text>
+      <text>选择后，他会先给{{activeProfile.name}}留一条英语语音</text>
+    </view>
+
+    <view class="character-list">
+      <button class="character-row" wx:for="{{result.characters}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseCharacter">
+        <kimi-avatar kind="character" avatar-key="{{item.avatarKey}}" size="130" />
+        <view class="character-copy">
+          <view class="name-line">
+            <text>{{item.name}}</text>
+            <i wx:if="{{item.recommended}}">最适合聊</i>
+          </view>
+          <text>{{item.angle}}</text>
+        </view>
+        <text class="leave-message">{{preparingId === item.id ? '正在准备…' : '让他给我留言'}}</text>
+        <text class="arrow">›</text>
+      </button>
+    </view>
+
+    <view class="source-notes">
+      <text>✦ 将按{{activeProfile.name}}的{{activeProfile.difficulty}}难度准备 · 可稍后调整</text>
+      <text>AI角色演绎，并非人物真实原话</text>
+      <text>基于故事摘要与可核对人物资料生成</text>
+    </view>
+  </view>
+</view>

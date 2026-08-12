@@ -1,0 +1,95 @@
+page {
+  --bg: #fffaf5;
+  --surface: #fffdf9;
+  --ink: #292422;
+  --muted: #9a918c;
+  --line: #f1e7df;
+  --coral: #ff7658;
+  --coral-deep: #ef6247;
+  --coral-soft: #fff0e8;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  line-height: normal;
+}
+
+button::after {
+  border: 0;
+}
+
+.page-safe-top {
+  padding-top: calc(env(safe-area-inset-top) + 24rpx);
+}
+
+.icon-circle {
+  display: flex;
+  width: 80rpx;
+  height: 80rpx;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #817873;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8rpx 28rpx rgba(80, 57, 42, 0.06);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.section-title {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 28rpx);
+}
+
+.primary-button {
+  display: flex;
+  min-height: 92rpx;
+  align-items: center;
+  justify-content: center;
+  border-radius: 46rpx;
+  color: #fff;
+  background: var(--coral);
+  font-weight: 700;
+}
+
+.outline-button {
+  display: flex;
+  min-height: 88rpx;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid var(--coral);
+  border-radius: 44rpx;
+  color: var(--coral);
+  background: #fffdf9;
+  font-weight: 650;
+}
+
+.toast {
+  position: fixed;
+  z-index: 100;
+  top: 180rpx;
+  left: 50%;
+  max-width: 560rpx;
+  padding: 18rpx 26rpx;
+  border-radius: 22rpx;
+  color: #fff;
+  background: rgba(43, 37, 34, 0.92);
+  font-size: 24rpx;
+  transform: translateX(-50%);
+}

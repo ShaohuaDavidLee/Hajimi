@@ -1,0 +1,60 @@
+<view class="chat-page page-safe-top" wx:if="{{thread}}">
+  <view class="chat-nav">
+    <button bindtap="goBack">‹</button>
+    <kimi-avatar kind="character" avatar-key="{{character.avatarKey || 'david'}}" size="86" />
+    <view><text>{{character.name}}</text><text>基于《{{thread.source.title}}》</text></view>
+  </view>
+
+  <scroll-view class="chat-scroll" scroll-y scroll-with-animation scroll-into-view="chat-end">
+    <view class="ai-note">AI角色演绎，并非人物真实原话 ›</view>
+
+    <block wx:for="{{messages}}" wx:key="id">
+      <view class="message incoming" wx:if="{{item.sender === 'character'}}">
+        <kimi-avatar kind="character" avatar-key="{{character.avatarKey || 'david'}}" size="80" />
+        <view class="message-stack">
+          <text class="message-label">{{character.name}}给你留了一条消息</text>
+          <button class="voice-bubble" data-id="{{item.id}}" bindtap="playMessage">
+            <text>{{playingId === item.id ? '◖' : '▶'}}</text>
+            <view class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></view>
+            <text>{{Math.round(item.audio.durationMs / 1000)}}s</text>
+          </button>
+          <view class="aids">
+            <button bindtap="toggleTranscript">看文字</button>
+            <button bindtap="toggleSlow">{{slow ? '正常语速' : '慢一点'}}</button>
+            <button bindtap="toggleChinese">中文意思</button>
+            <button bindtap="toggleHint">怎么回</button>
+          </view>
+          <view class="transcript" wx:if="{{showTranscript}}">
+            <text class="english">{{item.transcriptEn}}</text>
+            <text class="chinese" wx:if="{{showChinese}}">{{item.transcriptZh}}</text>
+          </view>
+          <view class="reply-hint" wx:if="{{showHint && item.suggestion}}">✦ 试试说：<text>{{item.suggestion}}</text></view>
+        </view>
+      </view>
+
+      <view class="message outgoing" wx:else>
+        <view class="message-stack learner-stack">
+          <button class="voice-bubble learner-voice" data-id="{{item.id}}" bindtap="playMessage">
+            <text>▶</text><view class="wave"><i></i><i></i><i></i><i></i><i></i></view><text>{{Math.round(item.audio.durationMs / 1000)}}s</text>
+          </button>
+          <view class="gentle-tip">✦ 更自然一点：<text>{{messages[0].suggestion}}</text></view>
+        </view>
+        <kimi-avatar avatar-key="{{profile.avatarKey}}" size="80" />
+      </view>
+    </block>
+
+    <view class="thinking" wx:if="{{thinking}}">
+      <kimi-avatar kind="character" avatar-key="{{character.avatarKey || 'david'}}" size="70" />
+      <text>••• {{character.name}}正在想一想…</text>
+    </view>
+    <view id="chat-end" class="chat-end"></view>
+  </scroll-view>
+
+  <view class="composer safe-bottom">
+    <text>不用马上回答，想好了再说</text>
+    <button class="hold-button {{recording ? 'recording' : ''}}" bindtouchstart="startRecord" bindtouchend="stopRecord" bindtouchcancel="stopRecord">
+      {{recording ? ('松开发送 · ' + recordSeconds + 's') : '◉ 按住说话'}}
+    </button>
+  </view>
+  <view class="toast" wx:if="{{toast}}">{{toast}}</view>
+</view>

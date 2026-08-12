@@ -1,0 +1,76 @@
+<view class="talk-page page-safe-top safe-bottom">
+  <view class="brand-row">
+    <text class="brand">基米英语对讲机</text>
+    <button class="icon-circle more">•••</button>
+  </view>
+
+  <view class="identity-row">
+    <button class="identity-current" bindtap="toggleProfiles">
+      <text class="person-mark">●</text>
+      <text class="muted">现在是</text>
+      <text class="identity-name">{{activeProfile.name}}</text>
+      <text class="caret">⌄</text>
+    </button>
+    <view class="family-rail">
+      <button class="family-avatar" wx:for="{{profiles}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseProfile">
+        <kimi-avatar avatar-key="{{item.avatarKey}}" size="{{item.id === activeProfile.id ? 108 : 82}}" selected="{{item.id === activeProfile.id}}" />
+      </button>
+    </view>
+  </view>
+
+  <view class="voice-hero">
+    <text class="hero-title">最近读了或听了什么？</text>
+    <text class="hero-subtitle">说说刚读了什么，我来找故事里的人</text>
+    <button
+      class="record-pill {{recording ? 'recording' : ''}} {{processing ? 'processing' : ''}}"
+      bindtouchstart="startRecord"
+      bindtouchend="stopRecord"
+      bindtouchcancel="stopRecord"
+    >
+      <view class="mic-symbol">{{processing ? '◌' : '◉'}}</view>
+      <view class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></view>
+      <text>{{processing ? '正在找故事里的人…' : recording ? ('松开发送 · ' + recordSeconds + 's') : '按住说'}}</text>
+    </button>
+    <button class="type-entry" bindtap="toggleTextInput">✎ 也可以打字</button>
+
+    <view class="text-box" wx:if="{{showTextInput}}">
+      <input value="{{inputText}}" bindinput="onInput" placeholder="例如：我们读了大卫和歌利亚" focus="{{showTextInput}}" />
+      <button bindtap="submitText">发送</button>
+    </view>
+  </view>
+
+  <view class="recent-section">
+    <view class="section-heading">
+      <text class="section-title">最近的对讲</text>
+      <text class="all-link">全部</text>
+    </view>
+    <button class="recent-row" wx:for="{{recent}}" wx:key="characterId" data-item="{{item}}" bindtap="openRecent">
+      <kimi-avatar kind="character" avatar-key="{{item.avatarKey}}" size="104" />
+      <view class="recent-copy">
+        <text class="recent-name">{{item.name}}</text>
+        <text class="recent-preview {{item.unreadCount ? 'unread-text' : ''}}">{{item.preview}}</text>
+      </view>
+      <view class="unread-dot" wx:if="{{item.unreadCount}}"></view>
+      <text class="recent-time">{{item.timeText}}</text>
+      <text class="arrow">›</text>
+    </button>
+  </view>
+
+  <view class="profile-mask" wx:if="{{showProfiles}}" bindtap="closeProfiles"></view>
+  <view class="profile-sheet safe-bottom {{showProfiles ? 'open' : ''}}">
+    <view class="sheet-handle"></view>
+    <text class="sheet-title">现在是谁？</text>
+    <text class="sheet-subtitle">切换后，对讲记录和英语难度也会一起切换</text>
+    <button class="profile-row {{item.id === activeProfile.id ? 'current' : ''}}" wx:for="{{profiles}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseProfile">
+      <kimi-avatar avatar-key="{{item.avatarKey}}" size="94" selected="{{item.id === activeProfile.id}}" />
+      <view class="profile-copy">
+        <text class="profile-name">{{item.name}} <i wx:if="{{item.id === activeProfile.id}}">当前</i></text>
+        <text class="profile-detail">{{item.detail}}</text>
+      </view>
+      <text class="profile-check">{{item.id === activeProfile.id ? '✓' : '○'}}</text>
+    </button>
+    <button class="manage-family" bindtap="goMine">管理家庭成员 <text>孩子不需要微信账号</text><b>›</b></button>
+  </view>
+
+  <view class="toast" wx:if="{{toast}}">{{toast}}</view>
+</view>

@@ -1,0 +1,16 @@
+{
+  "description": "基米英语对讲机原生微信小程序 MVP",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "projectname": "kimi-english-walkie",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "coverView": true,
+    "lazyloadPlaceholderEnable": false
+  },
+  "condition": {}
+}

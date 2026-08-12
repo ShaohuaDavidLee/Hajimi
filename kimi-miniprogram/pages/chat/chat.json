@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "kimi-avatar": "/components/avatar/avatar"
+  },
+  "disableScroll": true
+}
