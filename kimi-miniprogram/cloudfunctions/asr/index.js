@@ -45,15 +45,18 @@ exports.main = async (event = {}) => {
       throw serviceError('INVALID_AUDIO', '录音文件无效')
     }
 
-    const secretId = process.env.TENCENT_SECRET_ID
-    const secretKey = process.env.TENCENT_SECRET_KEY
+    const secretId = process.env.TENCENTCLOUD_SECRETID || process.env.TENCENT_SECRET_ID
+    const secretKey = process.env.TENCENTCLOUD_SECRETKEY || process.env.TENCENT_SECRET_KEY
+    const token = process.env.TENCENTCLOUD_SESSIONTOKEN || process.env.TENCENT_TOKEN
     if (!secretId || !secretKey) {
-      throw serviceError('CONFIG_REQUIRED', '云函数尚未配置语音识别密钥')
+      throw serviceError('CONFIG_REQUIRED', '云函数未获得语音识别调用凭证')
     }
 
     const tempFileURL = await getTemporaryURL(fileID)
+    const credential = { secretId, secretKey }
+    if (token) credential.token = token
     const client = new AsrClient({
-      credential: { secretId, secretKey },
+      credential,
       region: '',
       profile: {
         httpProfile: { endpoint: 'asr.tencentcloudapi.com' }

@@ -29,11 +29,6 @@
       }
     ]
   },
-  "permission": {
-    "scope.record": {
-      "desc": "用于录制并发送家庭成员的英语语音留言"
-    }
-  },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"
