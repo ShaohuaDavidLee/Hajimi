@@ -1,0 +1,87 @@
+const cloud = require('wx-server-sdk')
+const tencentcloud = require('tencentcloud-sdk-nodejs-asr')
+
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+
+const AsrClient = tencentcloud.asr.v20190614.Client
+
+function serviceError(code, message) {
+  const error = new Error(message)
+  error.code = code
+  return error
+}
+
+function getModelType(language) {
+  return language === 'en' ? '16k_en' : '16k_zh'
+}
+
+function getVoiceFormat(fileID) {
+  const matched = String(fileID || '').match(/\.([a-zA-Z0-9]+)(?:\?|$)/)
+  return matched ? matched[1].toLowerCase() : 'mp3'
+}
+
+async function getTemporaryURL(fileID) {
+  const response = await cloud.getTempFileURL({ fileList: [fileID] })
+  const file = response.fileList && response.fileList[0]
+  if (!file || file.status !== 0 || !file.tempFileURL) {
+    throw serviceError('AUDIO_UNAVAILABLE', '无法读取这条录音')
+  }
+  return file.tempFileURL
+}
+
+async function deleteSourceAudio(fileID) {
+  if (!fileID) return
+  try {
+    await cloud.deleteFile({ fileList: [fileID] })
+  } catch (error) {
+    console.warn('[asr] source audio cleanup failed')
+  }
+}
+
+exports.main = async (event = {}) => {
+  const fileID = event.fileID
+  try {
+    if (!fileID || !String(fileID).startsWith('cloud://')) {
+      throw serviceError('INVALID_AUDIO', '录音文件无效')
+    }
+
+    const secretId = process.env.TENCENT_SECRET_ID
+    const secretKey = process.env.TENCENT_SECRET_KEY
+    if (!secretId || !secretKey) {
+      throw serviceError('CONFIG_REQUIRED', '云函数尚未配置语音识别密钥')
+    }
+
+    const tempFileURL = await getTemporaryURL(fileID)
+    const client = new AsrClient({
+      credential: { secretId, secretKey },
+      region: '',
+      profile: {
+        httpProfile: { endpoint: 'asr.tencentcloudapi.com' }
+      }
+    })
+    const response = await client.SentenceRecognition({
+      EngSerViceType: getModelType(event.language),
+      SourceType: 0,
+      VoiceFormat: getVoiceFormat(fileID),
+      Url: tempFileURL,
+      UsrAudioKey: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+    })
+
+    return {
+      ok: true,
+      text: String(response.Result || '').trim(),
+      audioDuration: response.AudioDuration || 0,
+      requestId: response.RequestId || ''
+    }
+  } catch (error) {
+    const code = error.code || 'ASR_FAILED'
+    console.error(`[asr] ${code}: ${error.message || 'unknown error'}`)
+    return {
+      ok: false,
+      code,
+      message: code === 'CONFIG_REQUIRED' ? '语音服务待配置' : '这次没听清，请重试'
+    }
+  } finally {
+    await deleteSourceAudio(fileID)
+  }
+}

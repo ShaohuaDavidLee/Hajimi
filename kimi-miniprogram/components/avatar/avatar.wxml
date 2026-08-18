@@ -1,5 +1,11 @@
 <view
   class="avatar {{selected ? 'avatar-selected' : ''}}"
-  style="width: {{size}}rpx; height: {{size}}rpx; background-image: url({{spritePath}}); background-position: {{position}};"
+  style="width: {{size}}rpx; height: {{size}}rpx;"
   aria-role="img"
-></view>
+>
+  <image
+    class="avatar-sprite avatar-sprite-{{quadrant}}"
+    src="{{spritePath}}"
+    mode="scaleToFill"
+  />
+</view>

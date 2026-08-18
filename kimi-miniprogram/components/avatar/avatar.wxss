@@ -1,13 +1,24 @@
 .avatar {
+  position: relative;
   display: block;
   flex: 0 0 auto;
   overflow: hidden;
   border-radius: 50%;
   background-color: #fff1db;
-  background-repeat: no-repeat;
-  background-size: 200% 200%;
   box-sizing: border-box;
 }
+
+.avatar-sprite {
+  position: absolute;
+  display: block;
+  width: 200%;
+  height: 200%;
+}
+
+.avatar-sprite-tl { top: 0; left: 0; }
+.avatar-sprite-tr { top: 0; right: 0; }
+.avatar-sprite-bl { bottom: 0; left: 0; }
+.avatar-sprite-br { right: 0; bottom: 0; }
 
 .avatar-selected {
   border: 5rpx solid #ff7658;

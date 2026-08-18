@@ -141,8 +141,7 @@ Page({
           this.showToast('时间有点短，再说一次吧')
           return
         }
-        // 本地阶段尚未接 ASR，用默认测试文本跑通真实录音后的流程。
-        this.resolveText('我们刚读了大卫打败歌利亚的故事')
+        this.transcribeSource(result.tempFilePath)
       },
       onError: (error) => {
         this.clearRecordTimer()
@@ -175,6 +174,48 @@ Page({
   stopRecord() {
     if (!this.data.recording) return
     recorder.stop()
+  },
+
+  transcribeSource(filePath) {
+    if (this.data.processing) return
+    this.setData({ processing: true })
+    this.showToast('正在听你说了什么…')
+
+    api.mediaService.upload(filePath)
+      .then((uploaded) => api.mediaService.transcribe(uploaded.fileID, { language: 'zh' }))
+      .then((result) => {
+        const text = String(result.text || '').trim()
+        this.setData({ processing: false })
+        if (!text) {
+          this.setData({ showTextInput: true })
+          this.showToast('这次没听清，可以打字告诉我')
+          return
+        }
+        this.setData({ inputText: text })
+        this.resolveText(text)
+      })
+      .catch((error) => {
+        this.setData({ processing: false })
+        const setupPending = error && ['CONFIG_REQUIRED', 'FUNCTION_NOT_DEPLOYED'].includes(error.code)
+        if (setupPending) {
+          wx.showModal({
+            title: '语音服务待配置',
+            content: '录音已经成功，但云端语音识别还没部署完。可以先用演示内容继续测试。',
+            confirmText: '继续演示',
+            cancelText: '改用打字',
+            success: (res) => {
+              if (res.confirm) {
+                this.resolveText('我们刚读了大卫打败歌利亚的故事')
+              } else {
+                this.setData({ showTextInput: true })
+              }
+            }
+          })
+          return
+        }
+        this.setData({ showTextInput: true })
+        this.showToast('语音识别失败，可以打字重试')
+      })
   },
 
   clearRecordTimer() {
