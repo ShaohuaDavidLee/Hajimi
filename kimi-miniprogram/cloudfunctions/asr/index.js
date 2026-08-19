@@ -20,6 +20,12 @@ function getVoiceFormat(fileID) {
   return matched ? matched[1].toLowerCase() : 'mp3'
 }
 
+function getSecretIdHint(secretId) {
+  const value = String(secretId || '')
+  if (value.length < 12) return 'invalid'
+  return `${value.slice(0, 6)}...${value.slice(-4)}`
+}
+
 async function getTemporaryURL(fileID) {
   const response = await cloud.getTempFileURL({ fileList: [fileID] })
   const file = response.fileList && response.fileList[0]
@@ -40,23 +46,26 @@ async function deleteSourceAudio(fileID) {
 
 exports.main = async (event = {}) => {
   const fileID = event.fileID
+  let credentialInfo = { source: 'missing', secretIdHint: 'missing' }
   try {
     if (!fileID || !String(fileID).startsWith('cloud://')) {
       throw serviceError('INVALID_AUDIO', '录音文件无效')
     }
 
-    const hasConfiguredCredential = Boolean(
-      process.env.TENCENT_SECRET_ID && process.env.TENCENT_SECRET_KEY
-    )
+    const configuredSecretId = String(process.env.TENCENT_SECRET_ID || '').trim()
+    const configuredSecretKey = String(process.env.TENCENT_SECRET_KEY || '').trim()
+    const hasConfiguredCredential = Boolean(configuredSecretId && configuredSecretKey)
     const secretId = hasConfiguredCredential
-      ? process.env.TENCENT_SECRET_ID
+      ? configuredSecretId
       : process.env.TENCENTCLOUD_SECRETID
     const secretKey = hasConfiguredCredential
-      ? process.env.TENCENT_SECRET_KEY
+      ? configuredSecretKey
       : process.env.TENCENTCLOUD_SECRETKEY
-    const token = hasConfiguredCredential
-      ? process.env.TENCENT_TOKEN
-      : process.env.TENCENTCLOUD_SESSIONTOKEN
+    const token = hasConfiguredCredential ? undefined : process.env.TENCENTCLOUD_SESSIONTOKEN
+    credentialInfo = {
+      source: hasConfiguredCredential ? 'configured' : 'cloudbase',
+      secretIdHint: getSecretIdHint(secretId)
+    }
     if (!secretId || !secretKey) {
       throw serviceError('CONFIG_REQUIRED', '云函数未获得语音识别调用凭证')
     }
@@ -87,11 +96,15 @@ exports.main = async (event = {}) => {
     }
   } catch (error) {
     const code = error.code || 'ASR_FAILED'
-    console.error(`[asr] ${code}: ${error.message || 'unknown error'}`)
+    console.error(
+      `[asr] ${code}: ${error.message || 'unknown error'} ` +
+      `[credential=${credentialInfo.source}:${credentialInfo.secretIdHint}]`
+    )
     return {
       ok: false,
       code,
-      message: code === 'CONFIG_REQUIRED' ? '语音服务待配置' : '这次没听清，请重试'
+      message: code === 'CONFIG_REQUIRED' ? '语音服务待配置' : '这次没听清，请重试',
+      credentialInfo
     }
   } finally {
     await deleteSourceAudio(fileID)
