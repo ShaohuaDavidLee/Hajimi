@@ -45,9 +45,18 @@ exports.main = async (event = {}) => {
       throw serviceError('INVALID_AUDIO', '录音文件无效')
     }
 
-    const secretId = process.env.TENCENTCLOUD_SECRETID || process.env.TENCENT_SECRET_ID
-    const secretKey = process.env.TENCENTCLOUD_SECRETKEY || process.env.TENCENT_SECRET_KEY
-    const token = process.env.TENCENTCLOUD_SESSIONTOKEN || process.env.TENCENT_TOKEN
+    const hasConfiguredCredential = Boolean(
+      process.env.TENCENT_SECRET_ID && process.env.TENCENT_SECRET_KEY
+    )
+    const secretId = hasConfiguredCredential
+      ? process.env.TENCENT_SECRET_ID
+      : process.env.TENCENTCLOUD_SECRETID
+    const secretKey = hasConfiguredCredential
+      ? process.env.TENCENT_SECRET_KEY
+      : process.env.TENCENTCLOUD_SECRETKEY
+    const token = hasConfiguredCredential
+      ? process.env.TENCENT_TOKEN
+      : process.env.TENCENTCLOUD_SESSIONTOKEN
     if (!secretId || !secretKey) {
       throw serviceError('CONFIG_REQUIRED', '云函数未获得语音识别调用凭证')
     }
