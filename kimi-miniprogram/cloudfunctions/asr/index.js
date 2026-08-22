@@ -26,6 +26,42 @@ function getSecretIdHint(secretId) {
   return `${value.slice(0, 6)}...${value.slice(-4)}`
 }
 
+function readEnv(name) {
+  return String(process.env[name] || '').trim()
+}
+
+function getCredentialConfig() {
+  const envPresence = {
+    ASR_SECRET_ID: Boolean(readEnv('ASR_SECRET_ID')),
+    ASR_SECRET_KEY: Boolean(readEnv('ASR_SECRET_KEY')),
+    TENCENT_SECRET_ID: Boolean(readEnv('TENCENT_SECRET_ID')),
+    TENCENT_SECRET_KEY: Boolean(readEnv('TENCENT_SECRET_KEY'))
+  }
+  const candidates = [
+    {
+      source: 'asr-env',
+      secretId: readEnv('ASR_SECRET_ID'),
+      secretKey: readEnv('ASR_SECRET_KEY')
+    },
+    {
+      source: 'tencent-env',
+      secretId: readEnv('TENCENT_SECRET_ID'),
+      secretKey: readEnv('TENCENT_SECRET_KEY')
+    }
+  ]
+  const configured = candidates.find(({ secretId, secretKey }) => secretId && secretKey)
+  if (configured) {
+    return { ...configured, token: undefined, envPresence }
+  }
+  return {
+    source: 'cloudbase',
+    secretId: readEnv('TENCENTCLOUD_SECRETID'),
+    secretKey: readEnv('TENCENTCLOUD_SECRETKEY'),
+    token: readEnv('TENCENTCLOUD_SESSIONTOKEN') || undefined,
+    envPresence
+  }
+}
+
 async function getTemporaryURL(fileID) {
   const response = await cloud.getTempFileURL({ fileList: [fileID] })
   const file = response.fileList && response.fileList[0]
@@ -46,25 +82,21 @@ async function deleteSourceAudio(fileID) {
 
 exports.main = async (event = {}) => {
   const fileID = event.fileID
-  let credentialInfo = { source: 'missing', secretIdHint: 'missing' }
+  let credentialInfo = {
+    source: 'missing',
+    secretIdHint: 'missing',
+    envPresence: {}
+  }
   try {
     if (!fileID || !String(fileID).startsWith('cloud://')) {
       throw serviceError('INVALID_AUDIO', '录音文件无效')
     }
 
-    const configuredSecretId = String(process.env.TENCENT_SECRET_ID || '').trim()
-    const configuredSecretKey = String(process.env.TENCENT_SECRET_KEY || '').trim()
-    const hasConfiguredCredential = Boolean(configuredSecretId && configuredSecretKey)
-    const secretId = hasConfiguredCredential
-      ? configuredSecretId
-      : process.env.TENCENTCLOUD_SECRETID
-    const secretKey = hasConfiguredCredential
-      ? configuredSecretKey
-      : process.env.TENCENTCLOUD_SECRETKEY
-    const token = hasConfiguredCredential ? undefined : process.env.TENCENTCLOUD_SESSIONTOKEN
+    const { source, secretId, secretKey, token, envPresence } = getCredentialConfig()
     credentialInfo = {
-      source: hasConfiguredCredential ? 'configured' : 'cloudbase',
-      secretIdHint: getSecretIdHint(secretId)
+      source,
+      secretIdHint: getSecretIdHint(secretId),
+      envPresence
     }
     if (!secretId || !secretKey) {
       throw serviceError('CONFIG_REQUIRED', '云函数未获得语音识别调用凭证')

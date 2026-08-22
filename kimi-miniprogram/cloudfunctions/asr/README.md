@@ -6,7 +6,7 @@
 
 1. 微信开发者工具中右键此目录。
 2. 选择“上传并部署：云端安装依赖”。
-3. 在云函数环境变量中配置只拥有 `SentenceRecognition` 权限的专用子用户凭证：`TENCENT_SECRET_ID`、`TENCENT_SECRET_KEY`。
+3. 在云函数环境变量中配置只拥有 `SentenceRecognition` 权限的专用子用户凭证：`ASR_SECRET_ID`、`ASR_SECRET_KEY`。旧变量名 `TENCENT_SECRET_ID`、`TENCENT_SECRET_KEY` 仍兼容。
 4. 未配置专用凭证时，云函数才会回退到 CloudBase 内置的临时凭证。
 
 不要把密钥写入任何代码、日志或提交到 GitHub，并定期轮换专用子用户密钥。

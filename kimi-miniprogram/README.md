@@ -32,7 +32,7 @@
 1. 在腾讯云控制台开通“语音识别”。
 2. 在微信开发者工具左侧找到 `cloudfunctions/asr`，右键选择“上传并部署：云端安装依赖”。
 3. 云函数优先使用环境变量中的专用 ASR 子用户凭证；未配置时才回退到 CloudBase 内置的短期凭证。
-4. 专用子用户只授予 `SentenceRecognition` 权限，密钥仅保存在云函数环境变量 `TENCENT_SECRET_ID`、`TENCENT_SECRET_KEY` 中，不得写入代码或提交到 GitHub。
+4. 专用子用户只授予 `SentenceRecognition` 权限，密钥仅保存在云函数环境变量 `ASR_SECRET_ID`、`ASR_SECRET_KEY` 中，不得写入代码或提交到 GitHub。旧变量名 `TENCENT_SECRET_ID`、`TENCENT_SECRET_KEY` 仍兼容。
 5. 用真机长按首页按钮，说“我们刚读了大卫和歌利亚”，确认转写后进入人物推荐页。
 
 如果云函数未部署或密钥未配置，小程序会明确提示，并允许选择“继续演示”或“改用打字”。
