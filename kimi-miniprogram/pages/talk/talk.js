@@ -182,7 +182,10 @@ Page({
     this.showToast('正在听你说了什么…')
 
     api.mediaService.upload(filePath)
-      .then((uploaded) => api.mediaService.transcribe(uploaded.fileID, { language: 'zh' }))
+      .then((uploaded) => api.mediaService.transcribe(uploaded.fileID, {
+        language: 'zh',
+        localBytes: uploaded.size
+      }))
       .then((result) => {
         const text = String(result.text || '').trim()
         this.setData({ processing: false })

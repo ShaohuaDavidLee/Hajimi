@@ -82,7 +82,8 @@ module.exports = {
         name: 'asr',
         data: {
           fileID,
-          language: options.language || 'zh'
+          language: options.language || 'zh',
+          localBytes: Number(options.localBytes || 0)
         }
       }).then((response) => {
         const result = response && response.result

@@ -89,6 +89,9 @@ async function deleteSourceAudio(fileID) {
 
 exports.main = async (event = {}) => {
   const fileID = event.fileID
+  let audioInfo = {
+    clientBytes: Number(event.localBytes || 0)
+  }
   let credentialInfo = {
     source: 'missing',
     secretIdHint: 'missing',
@@ -110,6 +113,19 @@ exports.main = async (event = {}) => {
     }
 
     const audio = await downloadAudio(fileID)
+    const voiceFormat = getVoiceFormat(fileID)
+    const encodedAudio = audio.toString('base64')
+    audioInfo = {
+      clientBytes: Number(event.localBytes || 0),
+      cloudBytes: audio.length,
+      base64Chars: encodedAudio.length,
+      voiceFormat,
+      headerHex: audio.subarray(0, 12).toString('hex')
+    }
+    console.info(
+      `[asr] audio client=${audioInfo.clientBytes} cloud=${audioInfo.cloudBytes} ` +
+      `base64=${audioInfo.base64Chars} format=${voiceFormat} header=${audioInfo.headerHex}`
+    )
     const credential = { secretId, secretKey }
     if (token) credential.token = token
     const client = new AsrClient({
@@ -122,8 +138,10 @@ exports.main = async (event = {}) => {
     const response = await client.SentenceRecognition({
       EngSerViceType: getModelType(event.language),
       SourceType: 1,
-      VoiceFormat: getVoiceFormat(fileID),
-      Data: audio.toString('base64'),
+      VoiceFormat: voiceFormat,
+      ProjectId: 0,
+      SubServiceType: 2,
+      Data: encodedAudio,
       DataLen: audio.length,
       UsrAudioKey: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
     })
@@ -150,7 +168,8 @@ exports.main = async (event = {}) => {
           : code === 'AUDIO_TOO_LARGE'
             ? '录音时间太长，请说短一点'
             : '这次没听清，请重试',
-      credentialInfo
+      credentialInfo,
+      audioInfo
     }
   } finally {
     await deleteSourceAudio(fileID)
