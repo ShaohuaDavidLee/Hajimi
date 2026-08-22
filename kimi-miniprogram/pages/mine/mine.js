@@ -33,7 +33,7 @@ Page({
   showPrivacy() {
     wx.showModal({
       title: '儿童与隐私',
-      content: '录音只在按住时开始。本地版不会上传音频；接入云端前会补充家长同意、保存期限和一键删除。',
+      content: '录音只在按住时开始。为转成文字，音频会短时上传至腾讯云，识别完成或失败后会自动删除。对话文字目前仅保存在本机，可在“对话记录与删除”中清除。',
       showCancel: false,
       confirmText: '知道了'
     })
@@ -51,7 +51,7 @@ Page({
   clearData() {
     wx.showModal({
       title: '删除本机对话记录？',
-      content: '这会删除本机的家庭档案选择和所有模拟对话，暂时无法恢复。',
+      content: '这会删除本机的家庭档案选择和所有对话记录，暂时无法恢复。',
       confirmText: '删除',
       confirmColor: '#ef6247',
       success: (res) => {

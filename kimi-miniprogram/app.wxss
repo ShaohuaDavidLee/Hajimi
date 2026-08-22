@@ -11,6 +11,8 @@ page {
   background: var(--bg);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
   font-size: 28rpx;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 button {
@@ -22,6 +24,7 @@ button {
   color: inherit;
   font-size: inherit;
   line-height: normal;
+  box-sizing: border-box;
 }
 
 button::after {

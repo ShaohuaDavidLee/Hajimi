@@ -1,5 +1,5 @@
 <view class="mine-page page-safe-top safe-bottom">
-  <view class="mine-header"><text>我的</text><button class="icon-circle">•••</button></view>
+  <view class="mine-header"><text>我的</text></view>
   <view class="content">
     <text class="eyebrow">这个家庭</text>
     <view class="family-summary">
@@ -16,8 +16,8 @@
 
     <view class="section-heading"><text>家庭成员</text><text>点按设为本机默认</text></view>
     <button class="member-row" wx:for="{{profiles}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseProfile">
-      <kimi-avatar avatar-key="{{item.avatarKey}}" size="94" selected="{{item.id === activeProfile.id}}" />
-      <view><text class="member-name">{{item.name}}</text><text class="member-detail">{{item.detail}}</text></view>
+      <kimi-avatar avatar-key="{{item.avatarKey}}" size="86" selected="{{item.id === activeProfile.id}}" />
+      <view class="member-copy"><text class="member-name">{{item.name}}</text><text class="member-detail">{{item.detail}}</text></view>
       <text class="default-tag" wx:if="{{item.id === activeProfile.id}}">本机默认</text>
       <text class="arrow">›</text>
     </button>

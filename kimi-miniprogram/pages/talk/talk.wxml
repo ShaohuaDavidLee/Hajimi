@@ -1,7 +1,6 @@
 <view class="talk-page page-safe-top safe-bottom">
   <view class="brand-row">
     <text class="brand">基米英语对讲机</text>
-    <button class="icon-circle more">•••</button>
   </view>
 
   <view class="identity-row">
@@ -34,7 +33,7 @@
     <button class="type-entry" bindtap="toggleTextInput">✎ 也可以打字</button>
 
     <view class="text-box" wx:if="{{showTextInput}}">
-      <input value="{{inputText}}" bindinput="onInput" placeholder="例如：我们读了大卫和歌利亚" focus="{{showTextInput}}" />
+      <input value="{{inputText}}" bindinput="onInput" bindconfirm="submitText" confirm-type="send" maxlength="120" placeholder="例如：我们读了大卫和歌利亚" focus="{{showTextInput}}" />
       <button bindtap="submitText">发送</button>
     </view>
   </view>
@@ -45,7 +44,7 @@
       <text class="all-link">全部</text>
     </view>
     <button class="recent-row" wx:for="{{recent}}" wx:key="characterId" data-item="{{item}}" bindtap="openRecent">
-      <kimi-avatar kind="character" avatar-key="{{item.avatarKey}}" size="104" />
+      <kimi-avatar kind="character" avatar-key="{{item.avatarKey}}" size="88" />
       <view class="recent-copy">
         <text class="recent-name">{{item.name}}</text>
         <text class="recent-preview {{item.unreadCount ? 'unread-text' : ''}}">{{item.preview}}</text>
