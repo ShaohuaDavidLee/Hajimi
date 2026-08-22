@@ -4,6 +4,7 @@ const tencentcloud = require('tencentcloud-sdk-nodejs-asr')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 const AsrClient = tencentcloud.asr.v20190614.Client
+const MAX_AUDIO_BYTES = 2 * 1024 * 1024
 
 function serviceError(code, message) {
   const error = new Error(message)
@@ -62,13 +63,19 @@ function getCredentialConfig() {
   }
 }
 
-async function getTemporaryURL(fileID) {
-  const response = await cloud.getTempFileURL({ fileList: [fileID] })
-  const file = response.fileList && response.fileList[0]
-  if (!file || file.status !== 0 || !file.tempFileURL) {
-    throw serviceError('AUDIO_UNAVAILABLE', '无法读取这条录音')
+async function downloadAudio(fileID) {
+  const response = await cloud.downloadFile({ fileID })
+  const fileContent = response && response.fileContent
+  const audio = Buffer.isBuffer(fileContent)
+    ? fileContent
+    : Buffer.from(fileContent || '')
+  if (!audio.length) {
+    throw serviceError('AUDIO_EMPTY', '录音内容为空')
   }
-  return file.tempFileURL
+  if (audio.length > MAX_AUDIO_BYTES) {
+    throw serviceError('AUDIO_TOO_LARGE', '录音时间太长')
+  }
+  return audio
 }
 
 async function deleteSourceAudio(fileID) {
@@ -102,7 +109,7 @@ exports.main = async (event = {}) => {
       throw serviceError('CONFIG_REQUIRED', '云函数未获得语音识别调用凭证')
     }
 
-    const tempFileURL = await getTemporaryURL(fileID)
+    const audio = await downloadAudio(fileID)
     const credential = { secretId, secretKey }
     if (token) credential.token = token
     const client = new AsrClient({
@@ -114,9 +121,10 @@ exports.main = async (event = {}) => {
     })
     const response = await client.SentenceRecognition({
       EngSerViceType: getModelType(event.language),
-      SourceType: 0,
+      SourceType: 1,
       VoiceFormat: getVoiceFormat(fileID),
-      Url: tempFileURL,
+      Data: audio.toString('base64'),
+      DataLen: audio.length,
       UsrAudioKey: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
     })
 
@@ -135,7 +143,13 @@ exports.main = async (event = {}) => {
     return {
       ok: false,
       code,
-      message: code === 'CONFIG_REQUIRED' ? '语音服务待配置' : '这次没听清，请重试',
+      message: code === 'CONFIG_REQUIRED'
+        ? '语音服务待配置'
+        : code === 'AUDIO_EMPTY'
+          ? '录音内容为空，请重新录制'
+          : code === 'AUDIO_TOO_LARGE'
+            ? '录音时间太长，请说短一点'
+            : '这次没听清，请重试',
       credentialInfo
     }
   } finally {

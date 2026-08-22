@@ -25,6 +25,16 @@ function removeCloudFile(fileID) {
   return wx.cloud.deleteFile({ fileList: [fileID] }).catch(() => undefined)
 }
 
+function getLocalFileSize(filePath) {
+  return new Promise((resolve, reject) => {
+    wx.getFileSystemManager().getFileInfo({
+      filePath,
+      success: (result) => resolve(Number(result.size || 0)),
+      fail: reject
+    })
+  })
+}
+
 // 页面只依赖此适配层。接入服务端后替换实现，不改页面。
 module.exports = {
   mode: 'cloud-asr',
@@ -45,15 +55,24 @@ module.exports = {
       if (!filePath) {
         return Promise.reject(createMediaError('AUDIO_MISSING', '没有找到录音文件'))
       }
-      return wx.cloud.uploadFile({
-        cloudPath: buildCloudPath(filePath),
-        filePath
-      }).then((result) => ({
-        fileID: result.fileID,
-        cloudPath: result.fileID
-      })).catch((error) => {
-        throw createMediaError('UPLOAD_FAILED', '录音上传失败', error)
-      })
+      return getLocalFileSize(filePath)
+        .then((size) => {
+          if (size <= 0) {
+            throw createMediaError('AUDIO_EMPTY', '录音内容为空，请重新录制')
+          }
+          return wx.cloud.uploadFile({
+            cloudPath: buildCloudPath(filePath),
+            filePath
+          }).then((result) => ({
+            fileID: result.fileID,
+            cloudPath: result.fileID,
+            size
+          }))
+        })
+        .catch((error) => {
+          if (error && error.code === 'AUDIO_EMPTY') throw error
+          throw createMediaError('UPLOAD_FAILED', '录音上传失败', error)
+        })
     },
     transcribe(fileID, options = {}) {
       if (!wx.cloud) {
@@ -76,7 +95,14 @@ module.exports = {
       }).catch((error) => {
         return removeCloudFile(fileID).then(() => {
           const errMsg = (error && error.errMsg) || ''
-          if (error && ['CONFIG_REQUIRED', 'AUDIO_UNAVAILABLE', 'INVALID_AUDIO', 'ASR_FAILED'].includes(error.code)) {
+          if (error && [
+            'CONFIG_REQUIRED',
+            'AUDIO_UNAVAILABLE',
+            'AUDIO_EMPTY',
+            'AUDIO_TOO_LARGE',
+            'INVALID_AUDIO',
+            'ASR_FAILED'
+          ].includes(error.code)) {
             throw error
           }
           const code = /FunctionName|function.*not.*found|FUNCTION_NOT_FOUND/i.test(errMsg)

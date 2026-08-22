@@ -196,6 +196,11 @@ Page({
       })
       .catch((error) => {
         this.setData({ processing: false })
+        if (error && ['AUDIO_EMPTY', 'AUDIO_TOO_LARGE'].includes(error.code)) {
+          this.setData({ showTextInput: true })
+          this.showToast(error.message)
+          return
+        }
         const setupPending = error && ['CONFIG_REQUIRED', 'FUNCTION_NOT_DEPLOYED'].includes(error.code)
         if (setupPending) {
           wx.showModal({
