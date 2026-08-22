@@ -101,6 +101,7 @@ module.exports = {
             'AUDIO_UNAVAILABLE',
             'AUDIO_EMPTY',
             'AUDIO_TOO_LARGE',
+            'UNSUPPORTED_AUDIO_FORMAT',
             'INVALID_AUDIO',
             'ASR_FAILED'
           ].includes(error.code)) {

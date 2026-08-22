@@ -199,6 +199,14 @@ Page({
       })
       .catch((error) => {
         this.setData({ processing: false })
+        if (error && error.code === 'UNSUPPORTED_AUDIO_FORMAT') {
+          wx.showModal({
+            title: '请用真机测试语音',
+            content: '微信开发者工具生成的是 WebM 录音，腾讯语音识别不支持。请点击“预览”，在手机微信中录音测试。',
+            showCancel: false
+          })
+          return
+        }
         if (error && ['AUDIO_EMPTY', 'AUDIO_TOO_LARGE'].includes(error.code)) {
           this.setData({ showTextInput: true })
           this.showToast(error.message)

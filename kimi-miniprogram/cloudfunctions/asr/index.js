@@ -21,6 +21,29 @@ function getVoiceFormat(fileID) {
   return matched ? matched[1].toLowerCase() : 'mp3'
 }
 
+function detectAudioFormat(audio, fallback) {
+  const header = audio.subarray(0, 12)
+  if (header.length >= 4 && header.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))) {
+    return 'webm'
+  }
+  if (header.length >= 3 && header.subarray(0, 3).toString('ascii') === 'ID3') {
+    return 'mp3'
+  }
+  if (header.length >= 2 && header[0] === 0xff && (header[1] & 0xe0) === 0xe0) {
+    return 'mp3'
+  }
+  if (header.length >= 12 && header.subarray(0, 4).toString('ascii') === 'RIFF' && header.subarray(8, 12).toString('ascii') === 'WAVE') {
+    return 'wav'
+  }
+  if (header.length >= 4 && header.subarray(0, 4).toString('ascii') === 'OggS') {
+    return 'ogg-opus'
+  }
+  if (header.length >= 8 && header.subarray(4, 8).toString('ascii') === 'ftyp') {
+    return 'm4a'
+  }
+  return fallback
+}
+
 function getSecretIdHint(secretId) {
   const value = String(secretId || '')
   if (value.length < 12) return 'invalid'
@@ -113,7 +136,8 @@ exports.main = async (event = {}) => {
     }
 
     const audio = await downloadAudio(fileID)
-    const voiceFormat = getVoiceFormat(fileID)
+    const declaredFormat = getVoiceFormat(fileID)
+    const voiceFormat = detectAudioFormat(audio, declaredFormat)
     const encodedAudio = audio.toString('base64')
     audioInfo = {
       clientBytes: Number(event.localBytes || 0),
@@ -126,6 +150,12 @@ exports.main = async (event = {}) => {
       `[asr] audio client=${audioInfo.clientBytes} cloud=${audioInfo.cloudBytes} ` +
       `base64=${audioInfo.base64Chars} format=${voiceFormat} header=${audioInfo.headerHex}`
     )
+    if (voiceFormat === 'webm') {
+      throw serviceError(
+        'UNSUPPORTED_AUDIO_FORMAT',
+        '开发者工具生成了 WebM 录音，请用真机预览测试'
+      )
+    }
     const credential = { secretId, secretKey }
     if (token) credential.token = token
     const client = new AsrClient({
@@ -167,6 +197,8 @@ exports.main = async (event = {}) => {
           ? '录音内容为空，请重新录制'
           : code === 'AUDIO_TOO_LARGE'
             ? '录音时间太长，请说短一点'
+            : code === 'UNSUPPORTED_AUDIO_FORMAT'
+              ? '请使用真机测试语音录音'
             : '这次没听清，请重试',
       credentialInfo,
       audioInfo
