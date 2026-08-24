@@ -1,5 +1,6 @@
 const storage = require('../../services/storage')
 const conversation = require('../../services/conversation')
+const reply = require('../../services/reply')
 const recorder = require('../../services/recorder')
 const audio = require('../../services/audio')
 
@@ -124,10 +125,18 @@ Page({
         }
         conversation.sendLearnerVoice(this.data.thread.id, result.tempFilePath, duration)
         this.setData({ messages: presentMessages(storage.getMessages(this.data.thread.id)), thinking: true })
-        setTimeout(() => {
-          conversation.addMockReply(this.data.thread.id, this.data.profile.id)
-          this.setData({ messages: presentMessages(storage.getMessages(this.data.thread.id)), thinking: false })
-        }, 1800)
+        reply.completeCharacterReply(this.data.thread.id, this.data.profile.id)
+          .then((message) => {
+            this.setData({ messages: presentMessages(storage.getMessages(this.data.thread.id)), thinking: false })
+            if (message && message.replySource === 'mock') {
+              this.showToast(message.mockReason ? `备用回复 · ${message.mockReason}` : '大卫这次用了备用回复')
+            }
+          })
+          .catch(() => {
+            conversation.addMockReply(this.data.thread.id, this.data.profile.id)
+            this.setData({ messages: presentMessages(storage.getMessages(this.data.thread.id)), thinking: false })
+            this.showToast('大卫这次用了备用回复')
+          })
       },
       onError: (error) => {
         this.clearRecordTimer()

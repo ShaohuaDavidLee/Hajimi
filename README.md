@@ -4,7 +4,7 @@
 
 ## 仓库结构
 
-- `kimi-miniprogram/`：原生微信小程序工程，可直接导入微信开发者工具。
+- `kimi-miniprogram/`：原生微信小程序工程，可直接导入微信开发者工具。架构说明见 `kimi-miniprogram/ARCHITECTURE.md`。
 - `kimi-prototype/`：React + Vite 交互原型，用于快速验证页面和流程。
 - `基米英语对讲机-产品需求-V0.1.md`：当前产品需求与 MVP 范围。
 - `avatars/`、`audit/`：头像方案和设计核对材料。

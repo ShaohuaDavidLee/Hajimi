@@ -64,6 +64,15 @@ function addMessage(threadId, message) {
   return message
 }
 
+function updateMessage(threadId, messageId, patch) {
+  const messages = getMessages(threadId)
+  const index = messages.findIndex((item) => item.id === messageId)
+  if (index < 0) return null
+  messages[index] = Object.assign({}, messages[index], patch)
+  setMessages(threadId, messages)
+  return messages[index]
+}
+
 function clearAll() {
   const threads = wx.getStorageSync(KEYS.threads) || []
   threads.forEach((thread) => wx.removeStorageSync(`kimi.messages.v1.${thread.id}`))
@@ -83,5 +92,6 @@ module.exports = {
   getMessages,
   setMessages,
   addMessage,
+  updateMessage,
   clearAll
 }

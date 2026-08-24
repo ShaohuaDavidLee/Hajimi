@@ -117,5 +117,45 @@ module.exports = {
     tts() {
       return Promise.reject(new Error('MVP 本地版暂未接入语音合成服务'))
     }
+  },
+  llmService: {
+    generateCharacterReply(payload) {
+      if (!wx.cloud) {
+        return Promise.reject(createMediaError('CLOUD_UNAVAILABLE', '当前微信版本不支持云开发'))
+      }
+      return wx.cloud.callFunction({
+        name: 'character-reply',
+        data: payload
+      }).then((response) => {
+        const result = response && response.result
+        if (!result || !result.ok) {
+          const code = (result && result.code) || 'LLM_FAILED'
+          const message = (result && result.message) || '人物回复失败'
+          throw createMediaError(code, message)
+        }
+        return result
+      }).catch((error) => {
+        if (error && [
+          'CONFIG_REQUIRED',
+          'UNSUPPORTED_CHARACTER',
+          'SAFETY_BLOCKED',
+          'INVALID_REPLY',
+          'FUNCTION_NOT_DEPLOYED',
+          'CLOUD_UNAVAILABLE',
+          'LLM_FAILED'
+        ].includes(error.code)) {
+          throw error
+        }
+        const errMsg = (error && error.errMsg) || ''
+        const code = /FunctionName|function.*not.*found|FUNCTION_NOT_FOUND/i.test(errMsg)
+          ? 'FUNCTION_NOT_DEPLOYED'
+          : 'LLM_FAILED'
+        throw createMediaError(
+          code,
+          code === 'FUNCTION_NOT_DEPLOYED' ? '人物回复云函数尚未部署' : '人物回复失败',
+          error
+        )
+      })
+    }
   }
 }
