@@ -3,6 +3,31 @@ const conversation = require('../../services/conversation')
 const recorder = require('../../services/recorder')
 const audio = require('../../services/audio')
 
+function presentMessages(messages) {
+  return (messages || []).map((message) => ({
+    ...message,
+    durationText: `${Math.max(1, Math.round(Number(message.audio && message.audio.durationMs || 0) / 1000))}s`
+  }))
+}
+
+function getNavigationMetrics() {
+  const windowInfo = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
+  const statusBarHeight = Number(windowInfo.statusBarHeight || 20)
+  let menuButton = null
+  try {
+    menuButton = wx.getMenuButtonBoundingClientRect && wx.getMenuButtonBoundingClientRect()
+  } catch (error) {
+    menuButton = null
+  }
+  const menuTop = menuButton && menuButton.top > 0 ? menuButton.top : statusBarHeight + 6
+  const menuHeight = menuButton && menuButton.height > 0 ? menuButton.height : 32
+  const navBarHeight = menuHeight + Math.max(4, menuTop - statusBarHeight) * 2
+  const navRight = menuButton && menuButton.left > 0
+    ? Math.max(12, Number(windowInfo.windowWidth || 375) - menuButton.left + 8)
+    : 16
+  return { statusBarHeight, navBarHeight, navRight }
+}
+
 Page({
   data: {
     thread: null,
@@ -17,7 +42,10 @@ Page({
     recordSeconds: 0,
     thinking: false,
     playingId: '',
-    toast: ''
+    toast: '',
+    statusBarHeight: 20,
+    navBarHeight: 44,
+    navRight: 16
   },
 
   onLoad(options) {
@@ -30,7 +58,13 @@ Page({
     const profile = conversation.findProfile(thread.profileId)
     const character = conversation.findCharacter(thread.characterId)
     conversation.markRead(thread.id)
-    this.setData({ thread, profile, character, messages: storage.getMessages(thread.id) })
+    this.setData({
+      ...getNavigationMetrics(),
+      thread,
+      profile,
+      character,
+      messages: presentMessages(storage.getMessages(thread.id))
+    })
   },
 
   onUnload() {
@@ -89,10 +123,10 @@ Page({
           return
         }
         conversation.sendLearnerVoice(this.data.thread.id, result.tempFilePath, duration)
-        this.setData({ messages: storage.getMessages(this.data.thread.id), thinking: true })
+        this.setData({ messages: presentMessages(storage.getMessages(this.data.thread.id)), thinking: true })
         setTimeout(() => {
           conversation.addMockReply(this.data.thread.id, this.data.profile.id)
-          this.setData({ messages: storage.getMessages(this.data.thread.id), thinking: false })
+          this.setData({ messages: presentMessages(storage.getMessages(this.data.thread.id)), thinking: false })
         }, 1800)
       },
       onError: (error) => {

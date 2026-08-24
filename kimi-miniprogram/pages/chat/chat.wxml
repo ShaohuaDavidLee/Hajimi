@@ -1,8 +1,8 @@
-<view class="chat-page page-safe-top" wx:if="{{thread}}">
-  <view class="chat-nav">
+<view class="chat-page" style="padding-top: {{statusBarHeight}}px;" wx:if="{{thread}}">
+  <view class="chat-nav" style="height: {{navBarHeight}}px; padding-right: {{navRight}}px;">
     <button bindtap="goBack">‹</button>
     <kimi-avatar kind="character" avatar-key="{{character.avatarKey || 'david'}}" size="86" />
-    <view><text>{{character.name}}</text><text>基于《{{thread.source.title}}》</text></view>
+    <view class="nav-copy"><text>{{character.name}}</text><text>基于《{{thread.source.title}}》</text></view>
   </view>
 
   <scroll-view class="chat-scroll" scroll-y scroll-with-animation scroll-into-view="chat-end">
@@ -13,10 +13,10 @@
         <kimi-avatar kind="character" avatar-key="{{character.avatarKey || 'david'}}" size="80" />
         <view class="message-stack">
           <text class="message-label">{{character.name}}给你留了一条消息</text>
-          <button class="voice-bubble" data-id="{{item.id}}" bindtap="playMessage">
+          <button class="voice-bubble" data-id="{{item.id}}" bindtap="playMessage" aria-label="播放{{character.name}}的{{item.durationText}}语音">
             <text>{{playingId === item.id ? '◖' : '▶'}}</text>
             <view class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></view>
-            <text>{{Math.round(item.audio.durationMs / 1000)}}s</text>
+            <text>{{item.durationText}}</text>
           </button>
           <view class="aids">
             <button bindtap="toggleTranscript">看文字</button>
@@ -34,8 +34,8 @@
 
       <view class="message outgoing" wx:else>
         <view class="message-stack learner-stack">
-          <button class="voice-bubble learner-voice" data-id="{{item.id}}" bindtap="playMessage">
-            <text>▶</text><view class="wave"><i></i><i></i><i></i><i></i><i></i></view><text>{{Math.round(item.audio.durationMs / 1000)}}s</text>
+          <button class="voice-bubble learner-voice" data-id="{{item.id}}" bindtap="playMessage" aria-label="播放我的{{item.durationText}}语音">
+            <text>▶</text><view class="wave"><i></i><i></i><i></i><i></i><i></i></view><text>{{item.durationText}}</text>
           </button>
           <view class="gentle-tip">✦ 更自然一点：<text>{{messages[0].suggestion}}</text></view>
         </view>
@@ -52,7 +52,7 @@
 
   <view class="composer safe-bottom">
     <text>不用马上回答，想好了再说</text>
-    <button class="hold-button {{recording ? 'recording' : ''}}" bindtouchstart="startRecord" bindtouchend="stopRecord" bindtouchcancel="stopRecord">
+    <button class="hold-button {{recording ? 'recording' : ''}}" bindtouchstart="startRecord" bindtouchend="stopRecord" bindtouchcancel="stopRecord" aria-label="按住开始说话">
       {{recording ? ('松开发送 · ' + recordSeconds + 's') : '◉ 按住说话'}}
     </button>
   </view>

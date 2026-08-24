@@ -12,7 +12,7 @@
     </button>
     <view class="family-rail">
       <button class="family-avatar" wx:for="{{profiles}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseProfile">
-        <kimi-avatar avatar-key="{{item.avatarKey}}" size="{{item.id === activeProfile.id ? 108 : 82}}" selected="{{item.id === activeProfile.id}}" />
+        <kimi-avatar avatar-key="{{item.avatarKey}}" size="{{item.id === activeProfile.id ? 88 : 66}}" selected="{{item.id === activeProfile.id}}" />
       </button>
     </view>
   </view>

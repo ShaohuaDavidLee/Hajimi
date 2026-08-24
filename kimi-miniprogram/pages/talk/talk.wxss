@@ -1,12 +1,12 @@
 .talk-page { width: 100%; min-height: 100vh; overflow-x: hidden; box-sizing: border-box; }
 .brand-row { display: flex; min-height: 80rpx; align-items: center; padding: 24rpx 196rpx 0 36rpx; box-sizing: border-box; }
 .brand { font-size: 42rpx; font-weight: 750; letter-spacing: -1rpx; }
-.identity-row { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 12rpx; padding: 34rpx 26rpx 0 36rpx; box-sizing: border-box; }
-.identity-current { display: flex; min-width: 0; min-height: 92rpx; flex: 0 1 auto; align-items: center; gap: 10rpx; white-space: nowrap; }
+.identity-row { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 10rpx; padding: 34rpx 22rpx 0 36rpx; box-sizing: border-box; }
+.identity-current { display: flex; min-width: 0; min-height: 92rpx; flex: 0 0 auto; align-items: center; gap: 10rpx; white-space: nowrap; }
 .person-mark { color: var(--coral); font-size: 22rpx; }.identity-name { font-size: 39rpx; font-weight: 750; }.caret { font-size: 30rpx; }
-.family-rail { display: flex; min-width: 0; flex: 0 1 auto; align-items: center; justify-content: flex-end; }.family-avatar { display: flex; min-width: 0; min-height: 100rpx; flex: 0 0 auto; align-items: center; justify-content: center; padding-left: 2rpx; }
-.voice-hero { width: 100%; padding: 58rpx 52rpx 52rpx; box-sizing: border-box; }.hero-title { display: block; font-size: 55rpx; font-weight: 780; letter-spacing: -2rpx; }.hero-subtitle { display: block; margin-top: 20rpx; color: var(--muted); font-size: 29rpx; }
-.record-pill { display: flex; height: 260rpx; align-items: center; justify-content: center; flex-direction: column; gap: 13rpx; margin-top: 54rpx; border-radius: 130rpx; color: #fff; background: linear-gradient(135deg, #ff9a78, #ff7658); box-shadow: 0 30rpx 56rpx rgba(255, 116, 83, 0.18); touch-action: none; }
+.family-rail { display: flex; min-width: 0; flex: 0 1 auto; align-items: center; justify-content: flex-end; }.family-avatar { display: flex; min-width: 0; min-height: 88rpx; flex: 0 0 auto; align-items: center; justify-content: center; padding-left: 2rpx; }
+.voice-hero { display: flex; width: 100%; min-height: calc(100vh - 620rpx); flex-direction: column; padding: 58rpx 52rpx 42rpx; box-sizing: border-box; }.hero-title { display: block; font-size: 55rpx; font-weight: 780; letter-spacing: -2rpx; }.hero-subtitle { display: block; margin-top: 20rpx; color: var(--muted); font-size: 29rpx; }
+.record-pill { display: flex; width: 100%; height: 260rpx; flex: 0 0 260rpx; align-items: center; justify-content: center; flex-direction: column; gap: 13rpx; margin-top: auto; border-radius: 130rpx; color: #fff; background: linear-gradient(135deg, #ff9a78, #ff7658); box-shadow: 0 30rpx 56rpx rgba(255, 116, 83, 0.18); touch-action: none; }
 .record-pill.recording { transform: scale(1.015); }.record-pill.processing .mic-symbol { animation: spin 1s linear infinite; }.mic-symbol { font-size: 72rpx; line-height: 1; }.record-pill text { font-size: 34rpx; font-weight: 700; }
 .wave { display: flex; height: 28rpx; align-items: center; gap: 8rpx; }.wave i { display: block; width: 5rpx; height: 12rpx; border-radius: 9rpx; background: rgba(255,255,255,.68); }.wave i:nth-child(2),.wave i:nth-child(6){height:20rpx}.wave i:nth-child(3),.wave i:nth-child(5){height:28rpx}.wave i:nth-child(4){height:38rpx}
 .type-entry { min-height: 88rpx; margin: 22rpx auto 0; color: var(--coral); font-size: 31rpx; }
