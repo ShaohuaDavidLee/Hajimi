@@ -17,6 +17,7 @@
 - 文字、翻译、慢速和回复提示。
 - 对话线程和消息本地保存，重开后可继续。
 - 服务适配层，后续可以不改页面地接入微信登录、家庭同步、ASR、TTS 和 LLM。
+- 大卫的后续文字回复走 `character-reply` 云函数（LLM）；失败时降级为原来的 Mock。其它人物仍是 Mock。
 
 ## 导入
 
@@ -37,9 +38,24 @@
 
 如果云函数未部署或密钥未配置，小程序会明确提示，并允许选择“继续演示”或“改用打字”。
 
+## 部署大卫的真实文字回复
+
+1. 在腾讯云开通混元（或其它 OpenAI 兼容对话接口）。
+2. 微信开发者工具中右键 `cloudfunctions/character-reply`，选择“上传并部署：云端安装依赖”。
+3. 云函数环境变量只放 LLM 凭证，不要复用 ASR 子用户：
+   - `LLM_API_KEY`（兼容 `HUNYUAN_API_KEY`）
+   - 可选 `LLM_BASE_URL`，默认 `https://api.hunyuan.cloud.tencent.com/v1`
+   - 可选 `LLM_MODEL`，默认 `hunyuan-lite`
+4. 审核中的版本不要被这次上传覆盖。先在体验版/开发版验证大卫连续 3 轮非固定回复。云函数超时请确认为 20 秒。
+5. 未部署或调用失败时，对话页仍使用原来的 Mock 回复，用户不会卡死。
+
+本地可运行：`cd cloudfunctions/character-reply && node --test`
+
 ## 当前 Mock 边界
 
-- 人物英语语音尚未合成；可以查看英文、中文和回复提示。用户自己录制的语音可以本地播放。
+- 大卫的**文字**回复已接 LLM；人物**语音**仍未合成，气泡可看英文、中文和回复提示。
+- 歌利亚、扫罗等其它人物的后续回复仍是本地固定文案。
+- 用户自己录制的语音可以本地播放。
 - 两部手机之间尚未同步；四个学习档案和对话只保存在当前手机。
 - “邀请另一个微信”目前只显示说明。
 
@@ -51,6 +67,7 @@
 - `familyService.create/join/getProfiles`
 - `contentService.resolve(text, profileId)`
 - `conversationService.list/start/getMessages/send`
+- `llmService.generateCharacterReply`（已接大卫，其它人物仍降级 Mock）
 - `mediaService.tts`
 
 密钥、AppSecret、ASR/TTS/LLM 凭证不得放在小程序代码中。

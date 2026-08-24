@@ -1,5 +1,6 @@
 const storage = require('../../services/storage')
 const conversation = require('../../services/conversation')
+const reply = require('../../services/reply')
 const recorder = require('../../services/recorder')
 const audio = require('../../services/audio')
 
@@ -90,10 +91,14 @@ Page({
         }
         conversation.sendLearnerVoice(this.data.thread.id, result.tempFilePath, duration)
         this.setData({ messages: storage.getMessages(this.data.thread.id), thinking: true })
-        setTimeout(() => {
-          conversation.addMockReply(this.data.thread.id, this.data.profile.id)
-          this.setData({ messages: storage.getMessages(this.data.thread.id), thinking: false })
-        }, 1800)
+        reply.completeCharacterReply(this.data.thread.id, this.data.profile.id)
+          .then(() => {
+            this.setData({ messages: storage.getMessages(this.data.thread.id), thinking: false })
+          })
+          .catch(() => {
+            conversation.addMockReply(this.data.thread.id, this.data.profile.id)
+            this.setData({ messages: storage.getMessages(this.data.thread.id), thinking: false })
+          })
       },
       onError: (error) => {
         this.clearRecordTimer()
