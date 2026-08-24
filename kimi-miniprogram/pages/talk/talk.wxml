@@ -1,4 +1,4 @@
-<view class="talk-page page-safe-top safe-bottom">
+<view class="talk-page page-safe-top">
   <view class="brand-row">
     <text class="brand">基米英语对讲机</text>
   </view>
@@ -17,9 +17,31 @@
     </view>
   </view>
 
-  <view class="voice-hero">
+  <view class="hero-intro">
     <text class="hero-title">最近读了或听了什么？</text>
     <text class="hero-subtitle">说说刚读了什么，我来找故事里的人</text>
+  </view>
+
+  <view class="recent-section">
+    <view class="section-heading">
+      <text class="section-title">最近的对讲</text>
+      <text class="all-link">全部</text>
+    </view>
+    <scroll-view class="recent-list" scroll-y>
+      <view class="recent-row" wx:for="{{recent}}" wx:key="characterId" data-item="{{item}}" bindtap="openRecent" role="button">
+        <kimi-avatar kind="character" avatar-key="{{item.avatarKey}}" size="88" />
+        <view class="recent-copy">
+          <text class="recent-name">{{item.name}}</text>
+          <text class="recent-preview {{item.unreadCount ? 'unread-text' : ''}}">{{item.preview}}</text>
+        </view>
+        <view class="unread-dot" wx:if="{{item.unreadCount}}"></view>
+        <text class="recent-time">{{item.timeText}}</text>
+        <text class="arrow">›</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="voice-composer">
     <button
       class="record-pill {{recording ? 'recording' : ''}} {{processing ? 'processing' : ''}}"
       bindtouchstart="startRecord"
@@ -36,23 +58,6 @@
       <input value="{{inputText}}" bindinput="onInput" bindconfirm="submitText" confirm-type="send" maxlength="120" placeholder="例如：我们读了大卫和歌利亚" focus="{{showTextInput}}" />
       <button bindtap="submitText">发送</button>
     </view>
-  </view>
-
-  <view class="recent-section">
-    <view class="section-heading">
-      <text class="section-title">最近的对讲</text>
-      <text class="all-link">全部</text>
-    </view>
-    <button class="recent-row" wx:for="{{recent}}" wx:key="characterId" data-item="{{item}}" bindtap="openRecent">
-      <kimi-avatar kind="character" avatar-key="{{item.avatarKey}}" size="88" />
-      <view class="recent-copy">
-        <text class="recent-name">{{item.name}}</text>
-        <text class="recent-preview {{item.unreadCount ? 'unread-text' : ''}}">{{item.preview}}</text>
-      </view>
-      <view class="unread-dot" wx:if="{{item.unreadCount}}"></view>
-      <text class="recent-time">{{item.timeText}}</text>
-      <text class="arrow">›</text>
-    </button>
   </view>
 
   <view class="profile-mask" wx:if="{{showProfiles}}" bindtap="closeProfiles"></view>
