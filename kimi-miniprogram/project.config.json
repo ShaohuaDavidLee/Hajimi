@@ -5,6 +5,7 @@
   "cloudfunctionRoot": "cloudfunctions/",
   "projectname": "kimi-english-walkie",
   "appid": "wxa4b9e89c3bea9fc7",
+  "libVersion": "3.15.1",
   "setting": {
     "urlCheck": false,
     "es6": true,

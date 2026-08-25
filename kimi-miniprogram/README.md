@@ -40,12 +40,12 @@
 
 ## 部署大卫的真实文字回复
 
-默认走小程序成长计划里的 CloudBase AI（`hunyuan-v3` + `hy3`），扣环境免费 Token，**不必再配 `LLM_API_KEY`**。
+默认走小程序成长计划里的 CloudBase AI（优先 `hunyuan-v3` + `hy3-preview`），扣环境免费 Token，**不必再配 `LLM_API_KEY`**。
 
 1. 确认云开发环境 `cloud1-d4gudd3p6977a1ca6` 已参加成长计划，控制台 AI 页能看到额度。
 2. 微信开发者工具中右键 `cloudfunctions/character-reply`，选择“上传并部署：云端安装依赖”。当前环境 `cloud1-d4gudd3p6977a1ca6` 已用 CLI 部署过该函数；代码更新后仍需再上传一次。
 3. 云函数超时改为 60 秒。
-4. 审核中的版本不要被这次上传覆盖。用开发版真机预览验证大卫连续 3 轮非固定回复。CLI `tcb fn invoke` 可能因混元公共池返回 429，以真机小程序调用为准。
+4. 审核中的版本不要被这次上传覆盖。用**本仓库开发版真机预览**验证大卫连续 3 轮非固定回复；审核中的 `0.1.0-alpha.2` 仍是本地 Mock，不会调模型。CLI `tcb fn invoke` 可能因混元公共池返回 429，以真机小程序调用为准。
 5. 未部署或调用失败时，对话页仍使用原来的 Mock 回复，用户不会卡死。
 
 若已升级资源点套餐，可设 `LLM_PROVIDER=cloudbase`。只有明确走外部模型时才需要 `LLM_PROVIDER=openai` 和 `LLM_API_KEY`。

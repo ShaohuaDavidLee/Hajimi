@@ -92,12 +92,16 @@ Page({
         conversation.sendLearnerVoice(this.data.thread.id, result.tempFilePath, duration)
         this.setData({ messages: storage.getMessages(this.data.thread.id), thinking: true })
         reply.completeCharacterReply(this.data.thread.id, this.data.profile.id)
-          .then(() => {
+          .then((message) => {
             this.setData({ messages: storage.getMessages(this.data.thread.id), thinking: false })
+            if (message && message.replySource === 'mock') {
+              this.showToast(message.mockReason ? `备用回复 · ${message.mockReason}` : '大卫这次用了备用回复')
+            }
           })
           .catch(() => {
             conversation.addMockReply(this.data.thread.id, this.data.profile.id)
             this.setData({ messages: storage.getMessages(this.data.thread.id), thinking: false })
+            this.showToast('大卫这次用了备用回复')
           })
       },
       onError: (error) => {

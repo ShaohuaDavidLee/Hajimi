@@ -189,6 +189,26 @@ function parseModelJson(raw) {
   return data
 }
 
+function tryParseModelJson(raw) {
+  try {
+    return parseModelJson(raw)
+  } catch (error) {
+    return {}
+  }
+}
+
+function englishFromPlain(raw) {
+  const text = String(raw || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const sentences = text.match(/[A-Za-z][^.!?]{1,120}[.!?]/g)
+  if (sentences && sentences.length) {
+    return sentences.slice(0, 2).join(' ').trim()
+  }
+  return text.split(/\s+/).filter((word) => /[A-Za-z]/.test(word)).slice(0, 24).join(' ')
+}
+
 function asSafety(value) {
   if (!value || typeof value !== 'object') return { ok: true, flags: [] }
   const flags = Array.isArray(value.flags) ? value.flags.map((item) => String(item)).slice(0, 6) : []
@@ -219,13 +239,14 @@ function estimateDurationMs(replyEn, speechRate) {
 
 function normalizeReply(raw, profile) {
   const limits = limitsFor(profile)
-  const data = parseModelJson(raw)
-  const replyEnRaw = String(data.replyEn || '').trim()
-  const replyZh = clip(data.replyZh, 120)
-  const replyHint = clip(data.replyHint, 60)
-  if (!replyEnRaw || !replyZh || !replyHint) {
-    throw serviceError('INVALID_REPLY', '模型缺少必要字段')
-  }
+  const data = tryParseModelJson(raw)
+  let replyEnRaw = String(data.replyEn || data.english || data.content || data.text || '').trim()
+  let replyZh = clip(data.replyZh || data.chinese, 120)
+  let replyHint = clip(data.replyHint || data.hint, 60)
+  if (!replyEnRaw) replyEnRaw = englishFromPlain(raw)
+  if (!replyEnRaw) throw serviceError('INVALID_REPLY', '模型缺少必要字段')
+  if (!replyZh) replyZh = '大卫用英语回了你一句。'
+  if (!replyHint) replyHint = 'I would...'
 
   const safety = asSafety(data.safety)
   const extraFlags = localSafetyFlags(replyEnRaw, replyZh)

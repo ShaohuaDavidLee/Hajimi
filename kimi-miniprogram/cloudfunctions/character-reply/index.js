@@ -28,7 +28,7 @@ function getLlmConfig() {
   return {
     mode: 'cloudbase',
     provider,
-    model: readEnv('LLM_MODEL') || 'hy3'
+    model: readEnv('LLM_MODEL') || 'hy3-preview'
   }
 }
 

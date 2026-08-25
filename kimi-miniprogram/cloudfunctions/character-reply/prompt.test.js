@@ -53,6 +53,13 @@ test('fitReply keeps one question and respects the word cap', () => {
   assert.equal((fitted.match(/\?/g) || []).length, 1)
 })
 
+test('normalizeReply keeps going when the model returns plain English', () => {
+  const reply = normalizeReply('I practiced with the sling. What is your first move?', { id: 'son' })
+  assert.match(reply.replyEn, /practiced|move|plan/i)
+  assert.ok(reply.replyZh)
+  assert.ok(reply.replyHint)
+})
+
 test('normalizeReply clamps daughter replies and blocks unsafe text', () => {
   const ok = normalizeReply(JSON.stringify({
     replyEn: 'I was small, but I took one brave step toward Goliath after a long talk. What makes you feel brave today in this story?',
