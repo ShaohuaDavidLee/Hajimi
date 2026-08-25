@@ -5,7 +5,7 @@ const { URL } = require('url')
 const { serviceError } = require('./prompt')
 
 // ------------------------------------------------------------
-// 对话生成：默认吃小程序成长计划（CloudBase AI / hy3）
+// 对话生成：默认吃小程序成长计划（CloudBase AI / hy3-preview）
 // OpenAI 兼容口只在显式配置 LLM_API_KEY 时作为备用
 // ------------------------------------------------------------
 
@@ -96,18 +96,53 @@ function generateText({ cloud, provider, model, messages }) {
   })
 }
 
-function generateWithFallback(opts) {
-  return generateText(opts).catch((error) => {
-    if (isRetryable(error)) {
-      return sleep(1600).then(() => generateText(opts))
-    }
-    throw error
-  }).catch((error) => {
-    if (opts.provider === 'hunyuan-v3' && error.code !== 'INVALID_REPLY') {
-      return generateText(Object.assign({}, opts, { provider: 'cloudbase' }))
-    }
-    throw error
+function uniquePairs(pairs) {
+  const seen = {}
+  const out = []
+  pairs.forEach((item) => {
+    const key = `${item.provider}::${item.model}`
+    if (seen[key]) return
+    seen[key] = true
+    out.push(item)
   })
+  return out
+}
+
+function altModel(model) {
+  return model === 'hy3' ? 'hy3-preview' : 'hy3'
+}
+
+function altProvider(provider) {
+  return provider === 'hunyuan-v3' ? 'cloudbase' : 'hunyuan-v3'
+}
+
+function generateWithFallback(opts) {
+  const chain = uniquePairs([
+    { provider: opts.provider, model: opts.model },
+    { provider: opts.provider, model: altModel(opts.model) },
+    { provider: altProvider(opts.provider), model: opts.model },
+    { provider: 'cloudbase', model: 'hy3-preview' },
+    { provider: 'cloudbase', model: 'hy3' },
+    { provider: 'hunyuan-v3', model: 'hy3-preview' },
+    { provider: 'hunyuan-v3', model: 'hy3' }
+  ])
+
+  function attempt(index, retried) {
+    if (index >= chain.length) {
+      return Promise.reject(lastError || serviceError('LLM_FAILED', '模型调用失败'))
+    }
+    const current = chain[index]
+    return generateText(Object.assign({}, opts, current)).catch((error) => {
+      lastError = error
+      if (!retried && isRetryable(error)) {
+        return sleep(1600).then(() => attempt(index, true))
+      }
+      return attempt(index + 1, false)
+    })
+  }
+
+  let lastError
+  return attempt(0, false)
 }
 
 function chatCompletions({ apiKey, baseUrl, model, messages, timeoutMs = 12000 }, requestFn) {

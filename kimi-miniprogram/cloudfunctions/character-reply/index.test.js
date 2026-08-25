@@ -62,7 +62,7 @@ test('default config uses growth-plan hunyuan-v3 without an API key', () => {
     const config = getLlmConfig()
     assert.equal(config.mode, 'cloudbase')
     assert.equal(config.provider, 'hunyuan-v3')
-    assert.equal(config.model, 'hy3')
+    assert.equal(config.model, 'hy3-preview')
     assert.equal(config.apiKey, undefined)
   } finally {
     if (originalProvider !== undefined) process.env.LLM_PROVIDER = originalProvider
@@ -102,19 +102,23 @@ test('CloudBase hunyuan-v3 path generates david reply from result.text', async (
   assert.match(result.replyEn, /plan/i)
 })
 
-test('hunyuan-v3 failure retries cloudbase provider', async () => {
-  const providers = []
+test('hunyuan-v3 failure retries sibling model then cloudbase', async () => {
+  const calls = []
   const text = await generateWithFallback({
     provider: 'hunyuan-v3',
-    model: 'hy3',
+    model: 'hy3-preview',
     messages: [],
-    cloud: fakeCloud(async (provider) => {
-      providers.push(provider)
+    cloud: fakeCloud(async (provider, payload) => {
+      calls.push(`${provider}:${payload.model}`)
       if (provider === 'hunyuan-v3') throw Object.assign(new Error('quota'), { code: 'LLM_FAILED' })
       return { text: validJson }
     })
   })
-  assert.deepEqual(providers, ['hunyuan-v3', 'cloudbase'])
+  assert.deepEqual(calls.slice(0, 3), [
+    'hunyuan-v3:hy3-preview',
+    'hunyuan-v3:hy3',
+    'cloudbase:hy3-preview'
+  ])
   assert.equal(text, validJson)
 })
 
