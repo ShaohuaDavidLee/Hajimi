@@ -12,6 +12,7 @@ kimi-miniprogram/
   data/profiles.js                 四位家庭成员与词数上限
   cloudfunctions/asr               录音转写后删除源文件
   cloudfunctions/character-reply   大卫 JSON 回复；默认扣成长计划 Token
+  cloudbaserc.json                 云函数部署配置（无密钥）
 ```
 
 依赖方向：页面 → 服务 → 云函数 / 本机存储。云函数不读本机数据。
@@ -21,4 +22,4 @@ kimi-miniprogram/
 ## 变更
 
 - 2026-08-24：增加 `character-reply`，大卫文字回复走 LLM，失败回 Mock。
-- 2026-08-25：改走小程序成长计划 CloudBase AI，默认不再需要 `LLM_API_KEY`。
+- 2026-08-25：改走小程序成长计划 CloudBase AI；已部署到 `cloud1-d4gudd3p6977a1ca6`。

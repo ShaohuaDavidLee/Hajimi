@@ -53,23 +53,56 @@ function getAi(cloud) {
   throw serviceError('CONFIG_REQUIRED', '当前云函数 SDK 不支持 CloudBase AI')
 }
 
+function wrapModelError(error) {
+  if (error && (error.code === 'INVALID_REPLY' || error.code === 'CONFIG_REQUIRED')) {
+    return error
+  }
+  const raw = String((error && (error.code || error.statusCode)) || 'LLM_FAILED')
+  const message = String((error && error.message) || '').slice(0, 240)
+  const wrapped = serviceError('LLM_FAILED', message || '模型调用失败')
+  wrapped.modelCode = raw
+  return wrapped
+}
+
+function isRetryable(error) {
+  const code = String((error && (error.modelCode || error.code || error.statusCode)) || '')
+  const message = String((error && error.message) || '')
+  return code === '429' || /429|Too Many Requests|并发/i.test(message)
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function callModel(chatModel, model, messages) {
+  if (typeof chatModel.invoke === 'function') {
+    return chatModel.invoke({ model, messages })
+  }
+  if (typeof chatModel.generateText === 'function') {
+    return chatModel.generateText({ model, messages })
+  }
+  return Promise.reject(serviceError('CONFIG_REQUIRED', '当前 CloudBase AI 接口不可用'))
+}
+
 function generateText({ cloud, provider, model, messages }) {
   return Promise.resolve().then(() => {
     const chatModel = getAi(cloud).createModel(provider)
-    const request = typeof chatModel.generateText === 'function'
-      ? chatModel.generateText({ model, messages })
-      : typeof chatModel.invoke === 'function'
-        ? chatModel.invoke({ model, messages })
-        : Promise.reject(serviceError('CONFIG_REQUIRED', '当前 CloudBase AI 接口不可用'))
-    return request
+    return callModel(chatModel, model, messages)
   }).then((result) => {
-    if (result && result.error) throw serviceError('LLM_FAILED', '模型调用失败')
+    if (result && result.error) throw wrapModelError(result.error)
     return extractText(result)
+  }).catch((error) => {
+    throw wrapModelError(error)
   })
 }
 
 function generateWithFallback(opts) {
   return generateText(opts).catch((error) => {
+    if (isRetryable(error)) {
+      return sleep(1600).then(() => generateText(opts))
+    }
+    throw error
+  }).catch((error) => {
     if (opts.provider === 'hunyuan-v3' && error.code !== 'INVALID_REPLY') {
       return generateText(Object.assign({}, opts, { provider: 'cloudbase' }))
     }

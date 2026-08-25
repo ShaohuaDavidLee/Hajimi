@@ -96,7 +96,8 @@ exports.main = async (event = {}) => {
     return await handleReply(event)
   } catch (error) {
     const code = error.code || 'LLM_FAILED'
-    console.error(`[character-reply] ${code}`)
+    const detail = [error.modelCode, error.message].filter(Boolean).join(' ')
+    console.error(`[character-reply] ${code} ${String(detail).slice(0, 240)}`)
     return {
       ok: false,
       code,
