@@ -17,15 +17,28 @@
 - 文字、翻译、慢速和回复提示。
 - 对话线程和消息本地保存，重开后可继续。
 - 服务适配层，后续可以不改页面地接入微信登录、家庭同步、ASR、TTS 和 LLM。
+- 大卫的后续文字回复走 `character-reply` 云函数（LLM）；失败时降级为原来的 Mock。其它人物仍是 Mock。
 
 ## 导入
 
-1. 打开微信开发者工具，选择“导入项目”。
-2. 项目目录选择本文件所在的 `kimi-miniprogram` 目录。
-3. `project.config.json` 已使用“基米英语对讲机”的真实 AppID。
+微信开发者工具打开的是**本机文件夹**，不会自动跟着 GitHub 分支走。要测大卫 LLM，必须先让这个文件夹停在 PR 分支 `cursor/david-llm-reply-78be`。
+
+已有仓库时：
+
+```bash
+git fetch origin
+git checkout cursor/david-llm-reply-78be
+git pull origin cursor/david-llm-reply-78be
+```
+
+然后：
+
+1. 打开微信开发者工具。已导入过就点「编译」；否则选「导入项目」，目录选本文件所在的 `kimi-miniprogram`（不要选仓库根目录 `Hajimi`）。
+2. 手机微信里的「体验版 / 审核中」是 `0.1.0-alpha.2`，不是这个分支。要用开发者工具的「预览」扫码。
+3. 详情 → 本地设置 → 调试基础库选 `3.15.1` 或更高。
 4. 确认左上角云环境为 `cloud1-d4gudd3p6977a1ca6`。
-5. 选择稳定基础库后编译。
-6. 使用真机预览验证麦克风权限、长按、取消和本地播放。
+5. 打开「我的」页，底部应出现 `开发代码 david-llm-78be`。没有这行，就是旧包或没切到分支。
+6. 控制台应有 `[kimi] build david-llm-78be`。
 
 ## 部署真实语音识别
 
@@ -37,9 +50,25 @@
 
 如果云函数未部署或密钥未配置，小程序会明确提示，并允许选择“继续演示”或“改用打字”。
 
+## 部署大卫的真实文字回复
+
+默认走小程序成长计划里的 CloudBase AI（优先 `cloudbase` + `hy3`），扣环境免费 Token，**不必再配 `LLM_API_KEY`**。
+
+1. 确认云开发环境 `cloud1-d4gudd3p6977a1ca6` 已参加成长计划，控制台 AI 页能看到额度。
+2. 微信开发者工具中右键 `cloudfunctions/character-reply`，选择“上传并部署：云端安装依赖”。当前环境 `cloud1-d4gudd3p6977a1ca6` 已用 CLI 部署过该函数；代码更新后仍需再上传一次。
+3. 云函数超时改为 60 秒。
+4. 审核中的版本不要被这次上传覆盖。用**本仓库开发版真机预览**验证大卫连续 3 轮非固定回复；审核中的 `0.1.0-alpha.2` 仍是本地 Mock，不会调模型。CLI `tcb fn invoke` 可能因混元公共池返回 429，以真机小程序调用为准。
+5. 未部署或调用失败时，对话页仍使用原来的 Mock 回复，用户不会卡死。
+
+若已升级资源点套餐，默认 `cloudbase` 即可。只有明确走外部模型时才需要 `LLM_PROVIDER=openai` 和 `LLM_API_KEY`。
+
+本地可运行：`cd cloudfunctions/character-reply && node --test`
+
 ## 当前 Mock 边界
 
-- 人物英语语音尚未合成；可以查看英文、中文和回复提示。用户自己录制的语音可以本地播放。
+- 大卫的**文字**回复已接 LLM；人物**语音**仍未合成，气泡可看英文、中文和回复提示。
+- 歌利亚、扫罗等其它人物的后续回复仍是本地固定文案。
+- 用户自己录制的语音可以本地播放。
 - 两部手机之间尚未同步；四个学习档案和对话只保存在当前手机。
 - “邀请另一个微信”目前只显示说明。
 
@@ -51,6 +80,7 @@
 - `familyService.create/join/getProfiles`
 - `contentService.resolve(text, profileId)`
 - `conversationService.list/start/getMessages/send`
+- `llmService.generateCharacterReply`（已接大卫，其它人物仍降级 Mock）
 - `mediaService.tts`
 
 密钥、AppSecret、ASR/TTS/LLM 凭证不得放在小程序代码中。

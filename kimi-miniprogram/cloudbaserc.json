@@ -1,0 +1,14 @@
+{
+  "envId": "cloud1-d4gudd3p6977a1ca6",
+  "functionRoot": "cloudfunctions",
+  "functions": [
+    {
+      "name": "character-reply",
+      "timeout": 60,
+      "memorySize": 256,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main",
+      "installDependency": true
+    }
+  ]
+}

@@ -1,11 +1,13 @@
 const storage = require('./services/storage')
 
 const CLOUD_ENV_ID = 'cloud1-d4gudd3p6977a1ca6'
+const BUILD_TAG = 'david-llm-78be'
 
 App({
   globalData: {
     mode: 'cloud-asr',
     cloudEnvId: CLOUD_ENV_ID,
+    buildTag: BUILD_TAG,
     cloudReady: false,
     familyId: 'family_local',
     activeProfileId: 'dad',
@@ -29,6 +31,7 @@ App({
     const bootstrap = storage.ensureBootstrap()
     this.globalData.activeProfileId = bootstrap.activeProfileId
     this.globalData.familyId = bootstrap.family.id
+    console.info('[kimi] build', BUILD_TAG, 'env', CLOUD_ENV_ID)
   },
 
   setActiveProfile(profileId) {

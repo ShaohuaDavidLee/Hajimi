@@ -91,22 +91,55 @@ function sendLearnerVoice(threadId, filePath, durationMs) {
   return message
 }
 
-function addMockReply(threadId, profileId) {
-  const profile = findProfile(profileId)
+function addCharacterReply(threadId, payload) {
+  const thread = storage.getThread(threadId)
+  const profile = findProfile(thread && thread.profileId)
   const child = profile.type === 'child'
   const message = {
     id: storage.createId('message'),
     sender: 'character',
     type: 'voice',
-    audio: { kind: 'mock', src: '', durationMs: child ? 7000 : 12000 },
-    transcriptEn: child ? 'That is a smart plan. What would you do first?' : 'That sounds thoughtful. What would be the first small step in your plan?',
-    transcriptZh: child ? '这个计划很聪明。你第一步会做什么？' : '听起来很有想法。你的计划里，第一个小步骤会是什么？',
-    suggestion: child ? 'First, I would...' : 'My first step would be...',
+    audio: {
+      kind: 'mock',
+      src: '',
+      durationMs: Number(payload.durationMs) || (child ? 7000 : 12000)
+    },
+    transcriptEn: payload.replyEn,
+    transcriptZh: payload.replyZh,
+    suggestion: payload.replyHint,
+    speechRate: payload.speechRate,
+    safety: payload.safety || { ok: true, flags: [] },
+    replySource: payload.source || 'llm',
     status: 'sent',
     createdAt: Date.now()
   }
   storage.addMessage(threadId, message)
+  if (thread) {
+    thread.lastMessageAt = message.createdAt
+    storage.upsertThread(thread)
+  }
   return message
 }
 
-module.exports = { startThread, markRead, sendLearnerVoice, addMockReply, findCharacter, findProfile }
+function addMockReply(threadId, profileId) {
+  const profile = findProfile(profileId)
+  const child = profile.type === 'child'
+  return addCharacterReply(threadId, {
+    replyEn: child ? 'That is a smart plan. What would you do first?' : 'That sounds thoughtful. What would be the first small step in your plan?',
+    replyZh: child ? '这个计划很聪明。你第一步会做什么？' : '听起来很有想法。你的计划里，第一个小步骤会是什么？',
+    replyHint: child ? 'First, I would...' : 'My first step would be...',
+    speechRate: profile.learning.speechRate,
+    durationMs: child ? 7000 : 12000,
+    source: 'mock'
+  })
+}
+
+module.exports = {
+  startThread,
+  markRead,
+  sendLearnerVoice,
+  addCharacterReply,
+  addMockReply,
+  findCharacter,
+  findProfile
+}
