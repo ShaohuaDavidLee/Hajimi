@@ -11,13 +11,14 @@ kimi-miniprogram/
   data/content.js                  故事、人物、大卫开场
   data/profiles.js                 四位家庭成员与词数上限
   cloudfunctions/asr               录音转写后删除源文件
-  cloudfunctions/character-reply   只为大卫生成 JSON 文字回复
+  cloudfunctions/character-reply   大卫 JSON 回复；默认扣成长计划 Token
 ```
 
 依赖方向：页面 → 服务 → 云函数 / 本机存储。云函数不读本机数据。
 
-人物语音仍是空音频。TTS 未接入。非大卫人物仍走 Mock。
+人物语音仍是空音频。TTS 未接入。非大卫人物仍走 Mock。大卫 LLM 默认 `hunyuan-v3`/`hy3`，不把 Key 放进小程序。
 
 ## 变更
 
 - 2026-08-24：增加 `character-reply`，大卫文字回复走 LLM，失败回 Mock。
+- 2026-08-25：改走小程序成长计划 CloudBase AI，默认不再需要 `LLM_API_KEY`。

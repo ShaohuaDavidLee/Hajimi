@@ -5,7 +5,8 @@ const { URL } = require('url')
 const { serviceError } = require('./prompt')
 
 // ------------------------------------------------------------
-// OpenAI 兼容对话接口。默认指向混元。密钥只从调用方传入。
+// 对话生成：默认吃小程序成长计划（CloudBase AI / hy3）
+// OpenAI 兼容口只在显式配置 LLM_API_KEY 时作为备用
 // ------------------------------------------------------------
 
 function normalizeCompletionsUrl(baseUrl) {
@@ -27,6 +28,55 @@ function readContent(message) {
   return String(message.content || '')
 }
 
+function extractText(result) {
+  if (typeof result === 'string' && result.trim()) return result
+  if (!result || typeof result !== 'object') {
+    throw serviceError('INVALID_REPLY', '模型返回为空')
+  }
+  if (typeof result.text === 'string' && result.text.trim()) return result.text
+  const nested = result.result && typeof result.result === 'object' ? result.result : result
+  const choice = nested.choices && nested.choices[0]
+  const content = readContent(choice && choice.message)
+  if (content.trim()) return content
+  const messages = nested.messages || result.messages
+  if (Array.isArray(messages) && messages.length) {
+    const last = messages[messages.length - 1]
+    const lastContent = readContent(last)
+    if (last && last.role === 'assistant' && lastContent.trim()) return lastContent
+  }
+  throw serviceError('INVALID_REPLY', '模型没有返回内容')
+}
+
+function getAi(cloud) {
+  if (cloud && typeof cloud.ai === 'function') return cloud.ai()
+  if (cloud && cloud.extend && cloud.extend.AI) return cloud.extend.AI
+  throw serviceError('CONFIG_REQUIRED', '当前云函数 SDK 不支持 CloudBase AI')
+}
+
+function generateText({ cloud, provider, model, messages }) {
+  return Promise.resolve().then(() => {
+    const chatModel = getAi(cloud).createModel(provider)
+    const request = typeof chatModel.generateText === 'function'
+      ? chatModel.generateText({ model, messages })
+      : typeof chatModel.invoke === 'function'
+        ? chatModel.invoke({ model, messages })
+        : Promise.reject(serviceError('CONFIG_REQUIRED', '当前 CloudBase AI 接口不可用'))
+    return request
+  }).then((result) => {
+    if (result && result.error) throw serviceError('LLM_FAILED', '模型调用失败')
+    return extractText(result)
+  })
+}
+
+function generateWithFallback(opts) {
+  return generateText(opts).catch((error) => {
+    if (opts.provider === 'hunyuan-v3' && error.code !== 'INVALID_REPLY') {
+      return generateText(Object.assign({}, opts, { provider: 'cloudbase' }))
+    }
+    throw error
+  })
+}
+
 function chatCompletions({ apiKey, baseUrl, model, messages, timeoutMs = 12000 }, requestFn) {
   if (!apiKey) throw serviceError('CONFIG_REQUIRED', '云函数未配置 LLM_API_KEY')
   const url = new URL(normalizeCompletionsUrl(baseUrl))
@@ -43,8 +93,7 @@ function chatCompletions({ apiKey, baseUrl, model, messages, timeoutMs = 12000 }
     payload,
     timeoutMs
   }).then((body) => {
-    const choice = body && body.choices && body.choices[0]
-    const content = readContent(choice && choice.message)
+    const content = extractText(body)
     if (!String(content || '').trim()) {
       throw serviceError('INVALID_REPLY', '模型没有返回内容')
     }
@@ -108,4 +157,11 @@ function requestJson({ url, apiKey, payload, timeoutMs }) {
   })
 }
 
-module.exports = { chatCompletions, normalizeCompletionsUrl, readContent }
+module.exports = {
+  chatCompletions,
+  extractText,
+  generateText,
+  generateWithFallback,
+  normalizeCompletionsUrl,
+  readContent
+}

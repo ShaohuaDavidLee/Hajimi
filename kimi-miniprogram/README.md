@@ -40,14 +40,15 @@
 
 ## 部署大卫的真实文字回复
 
-1. 在腾讯云开通混元（或其它 OpenAI 兼容对话接口）。
+默认走小程序成长计划里的 CloudBase AI（`hunyuan-v3` + `hy3`），扣环境免费 Token，**不必再配 `LLM_API_KEY`**。
+
+1. 确认云开发环境 `cloud1-d4gudd3p6977a1ca6` 已参加成长计划，控制台 AI 页能看到额度。
 2. 微信开发者工具中右键 `cloudfunctions/character-reply`，选择“上传并部署：云端安装依赖”。
-3. 云函数环境变量只放 LLM 凭证，不要复用 ASR 子用户：
-   - `LLM_API_KEY`（兼容 `HUNYUAN_API_KEY`）
-   - 可选 `LLM_BASE_URL`，默认 `https://api.hunyuan.cloud.tencent.com/v1`
-   - 可选 `LLM_MODEL`，默认 `hunyuan-lite`
-4. 审核中的版本不要被这次上传覆盖。先在体验版/开发版验证大卫连续 3 轮非固定回复。云函数超时请确认为 20 秒。
+3. 云函数超时改为 60 秒。
+4. 审核中的版本不要被这次上传覆盖。用开发版真机预览验证大卫连续 3 轮非固定回复。
 5. 未部署或调用失败时，对话页仍使用原来的 Mock 回复，用户不会卡死。
+
+若已升级资源点套餐，可设 `LLM_PROVIDER=cloudbase`。只有明确走外部模型时才需要 `LLM_PROVIDER=openai` 和 `LLM_API_KEY`。
 
 本地可运行：`cd cloudfunctions/character-reply && node --test`
 
