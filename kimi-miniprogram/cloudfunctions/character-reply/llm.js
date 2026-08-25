@@ -132,8 +132,12 @@ function generateWithFallback(opts) {
       return Promise.reject(lastError || serviceError('LLM_FAILED', '模型调用失败'))
     }
     const current = chain[index]
-    return generateText(Object.assign({}, opts, current)).catch((error) => {
+    return generateText(Object.assign({}, opts, current)).then((text) => {
+      console.info(`[character-reply] model ${current.provider}/${current.model}`)
+      return text
+    }).catch((error) => {
       lastError = error
+      console.warn(`[character-reply] try ${current.provider}/${current.model} ${error && (error.modelCode || error.code)} ${String((error && error.message) || '').slice(0, 80)}`)
       if (!retried && isRetryable(error)) {
         return sleep(1600).then(() => attempt(index, true))
       }
