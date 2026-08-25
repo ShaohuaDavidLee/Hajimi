@@ -18,10 +18,10 @@ kimi-miniprogram/
 
 依赖方向：页面 → 服务 → 云函数 / 本机存储。云函数不读本机数据。
 
-人物语音仍是空音频。TTS 未接入。非大卫人物仍走 Mock。大卫文字优先 `wx.cloud.extend.AI`（`hunyuan-v3`/`hy3-preview`，失败再试 `hy3` 与 `cloudbase`），云函数同链兜底。
+人物语音仍是空音频。TTS 未接入。非大卫人物仍走 Mock。大卫文字优先 `wx.cloud.extend.AI`（`cloudbase`/`hy3`，失败再试 `hy3-preview` 与 `hunyuan-v3`），云函数同链兜底。
 
 ## 变更
 
 - 2026-08-24：增加 `character-reply`，大卫文字回复走 LLM，失败回 Mock。
 - 2026-08-25：改走小程序成长计划；云函数已部署。对讲页优先小程序端混元；模型名跟随微信文档改为 `hy3-preview`。
-- 2026-08-25：「我的」页底部显示开发标记 `david-llm-78be`，用来确认不是审核包。
+- 2026-08-25：大卫默认改为官方升级后的 `cloudbase`/`hy3`。

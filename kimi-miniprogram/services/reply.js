@@ -14,10 +14,10 @@ const HISTORY_LIMIT = 8
 
 // 微信文档：hunyuan-v3 仅供体验，模型名 hy3-preview；旧文档仍写 hy3。
 const CLIENT_MODELS = [
-  { provider: 'hunyuan-v3', model: 'hy3-preview' },
-  { provider: 'hunyuan-v3', model: 'hy3' },
+  { provider: 'cloudbase', model: 'hy3' },
   { provider: 'cloudbase', model: 'hy3-preview' },
-  { provider: 'cloudbase', model: 'hy3' }
+  { provider: 'hunyuan-v3', model: 'hy3' },
+  { provider: 'hunyuan-v3', model: 'hy3-preview' }
 ]
 
 function buildHistory(messages) {

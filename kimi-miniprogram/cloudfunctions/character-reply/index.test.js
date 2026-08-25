@@ -51,23 +51,26 @@ test('completions url always ends with chat/completions', () => {
   )
 })
 
-test('default config uses growth-plan hunyuan-v3 without an API key', () => {
+test('default config uses growth-plan cloudbase hy3 without an API key', () => {
   const originalProvider = process.env.LLM_PROVIDER
   const originalKey = process.env.LLM_API_KEY
   const originalHunyuan = process.env.HUNYUAN_API_KEY
+  const originalModel = process.env.LLM_MODEL
   delete process.env.LLM_PROVIDER
   delete process.env.LLM_API_KEY
   delete process.env.HUNYUAN_API_KEY
+  delete process.env.LLM_MODEL
   try {
     const config = getLlmConfig()
     assert.equal(config.mode, 'cloudbase')
-    assert.equal(config.provider, 'hunyuan-v3')
-    assert.equal(config.model, 'hy3-preview')
+    assert.equal(config.provider, 'cloudbase')
+    assert.equal(config.model, 'hy3')
     assert.equal(config.apiKey, undefined)
   } finally {
     if (originalProvider !== undefined) process.env.LLM_PROVIDER = originalProvider
     if (originalKey !== undefined) process.env.LLM_API_KEY = originalKey
     if (originalHunyuan !== undefined) process.env.HUNYUAN_API_KEY = originalHunyuan
+    if (originalModel !== undefined) process.env.LLM_MODEL = originalModel
   }
 })
 
@@ -102,22 +105,22 @@ test('CloudBase hunyuan-v3 path generates david reply from result.text', async (
   assert.match(result.replyEn, /plan/i)
 })
 
-test('hunyuan-v3 failure retries sibling model then cloudbase', async () => {
+test('cloudbase failure retries sibling model then hunyuan-v3', async () => {
   const calls = []
   const text = await generateWithFallback({
-    provider: 'hunyuan-v3',
-    model: 'hy3-preview',
+    provider: 'cloudbase',
+    model: 'hy3',
     messages: [],
     cloud: fakeCloud(async (provider, payload) => {
       calls.push(`${provider}:${payload.model}`)
-      if (provider === 'hunyuan-v3') throw Object.assign(new Error('quota'), { code: 'LLM_FAILED' })
+      if (provider === 'cloudbase') throw Object.assign(new Error('quota'), { code: 'LLM_FAILED' })
       return { text: validJson }
     })
   })
   assert.deepEqual(calls.slice(0, 3), [
-    'hunyuan-v3:hy3-preview',
-    'hunyuan-v3:hy3',
-    'cloudbase:hy3-preview'
+    'cloudbase:hy3',
+    'cloudbase:hy3-preview',
+    'hunyuan-v3:hy3'
   ])
   assert.equal(text, validJson)
 })
