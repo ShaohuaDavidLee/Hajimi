@@ -21,3 +21,6 @@ test-results/
 # WeChat Developer Tools local settings
 **/project.private.config.json
 
+# Accidental nested clone of this repo
+/hajimi/
+
