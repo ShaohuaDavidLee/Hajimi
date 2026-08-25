@@ -21,12 +21,24 @@
 
 ## 导入
 
-1. 打开微信开发者工具，选择“导入项目”。
-2. 项目目录选择本文件所在的 `kimi-miniprogram` 目录。
-3. `project.config.json` 已使用“基米英语对讲机”的真实 AppID。
+微信开发者工具打开的是**本机文件夹**，不会自动跟着 GitHub 分支走。要测大卫 LLM，必须先让这个文件夹停在 PR 分支 `cursor/david-llm-reply-78be`。
+
+已有仓库时：
+
+```bash
+git fetch origin
+git checkout cursor/david-llm-reply-78be
+git pull origin cursor/david-llm-reply-78be
+```
+
+然后：
+
+1. 打开微信开发者工具。已导入过就点「编译」；否则选「导入项目」，目录选本文件所在的 `kimi-miniprogram`（不要选仓库根目录 `Hajimi`）。
+2. 手机微信里的「体验版 / 审核中」是 `0.1.0-alpha.2`，不是这个分支。要用开发者工具的「预览」扫码。
+3. 详情 → 本地设置 → 调试基础库选 `3.15.1` 或更高。
 4. 确认左上角云环境为 `cloud1-d4gudd3p6977a1ca6`。
-5. 选择稳定基础库后编译。
-6. 使用真机预览验证麦克风权限、长按、取消和本地播放。
+5. 打开「我的」页，底部应出现 `开发代码 david-llm-78be`。没有这行，就是旧包或没切到分支。
+6. 控制台应有 `[kimi] build david-llm-78be`。
 
 ## 部署真实语音识别
 

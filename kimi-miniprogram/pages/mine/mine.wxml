@@ -28,6 +28,7 @@
       <button bindtap="showDifficulty"><text class="setting-icon">◖</text><text>声音与英语难度</text><text class="setting-value">{{activeProfile.name}}</text><text class="arrow">›</text></button>
       <text class="settings-title data-title">数据</text>
       <button bindtap="clearData"><text class="setting-icon">▤</text><text>对话记录与删除</text><text class="arrow">›</text></button>
+      <text class="build-tag">开发代码 {{buildTag}}</text>
     </view>
   </view>
   <view class="toast" wx:if="{{toast}}">{{toast}}</view>

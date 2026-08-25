@@ -5,12 +5,17 @@ Page({
   data: {
     profiles,
     activeProfile: profiles[0],
+    buildTag: '',
     toast: ''
   },
 
   onShow() {
-    const profileId = getApp().globalData.activeProfileId
-    this.setData({ activeProfile: profiles.find((profile) => profile.id === profileId) || profiles[0] })
+    const app = getApp()
+    const profileId = app.globalData.activeProfileId
+    this.setData({
+      activeProfile: profiles.find((profile) => profile.id === profileId) || profiles[0],
+      buildTag: app.globalData.buildTag || ''
+    })
   },
 
   chooseProfile(event) {
