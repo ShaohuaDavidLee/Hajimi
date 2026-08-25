@@ -75,11 +75,12 @@ function sleep(ms) {
 }
 
 function callModel(chatModel, model, messages) {
-  if (typeof chatModel.invoke === 'function') {
-    return chatModel.invoke({ model, messages })
-  }
+  const payload = { model, messages }
   if (typeof chatModel.generateText === 'function') {
-    return chatModel.generateText({ model, messages })
+    return Promise.resolve(chatModel.generateText(payload))
+  }
+  if (typeof chatModel.invoke === 'function') {
+    return Promise.resolve(chatModel.invoke(payload))
   }
   return Promise.reject(serviceError('CONFIG_REQUIRED', '当前 CloudBase AI 接口不可用'))
 }
@@ -138,8 +139,8 @@ function generateWithFallback(opts) {
     }).catch((error) => {
       lastError = error
       console.warn(`[character-reply] try ${current.provider}/${current.model} ${error && (error.modelCode || error.code)} ${String((error && error.message) || '').slice(0, 80)}`)
-      if (!retried && isRetryable(error)) {
-        return sleep(1600).then(() => attempt(index, true))
+      if (!retried && isRetryable(error) && index === 0) {
+        return sleep(3000).then(() => attempt(index, true))
       }
       return attempt(index + 1, false)
     })

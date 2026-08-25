@@ -14,7 +14,7 @@ function readEnv(name) {
 }
 
 function getLlmConfig() {
-  const provider = readEnv('LLM_PROVIDER') || 'hunyuan-v3'
+  const provider = readEnv('LLM_PROVIDER') || 'cloudbase'
   const apiKey = readEnv('LLM_API_KEY') || readEnv('HUNYUAN_API_KEY')
   if (provider === 'openai') {
     if (!apiKey) throw serviceError('CONFIG_REQUIRED', '云函数未配置 LLM_API_KEY')
@@ -28,7 +28,7 @@ function getLlmConfig() {
   return {
     mode: 'cloudbase',
     provider,
-    model: readEnv('LLM_MODEL') || 'hy3-preview'
+    model: readEnv('LLM_MODEL') || 'hy3'
   }
 }
 
