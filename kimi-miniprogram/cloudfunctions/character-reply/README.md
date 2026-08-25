@@ -1,17 +1,20 @@
 # 大卫文字回复云函数
 
-只为「大卫」生成下一句英语留言。不合成语音，不把密钥下发到小程序。
+只为「大卫」生成下一句英语留言。默认使用小程序成长计划里的 CloudBase AI 免费 Token，不把密钥下发到小程序。
 
 ## 部署
 
-1. 微信开发者工具中右键 `cloudfunctions/character-reply`。
-2. 选择「上传并部署：云端安装依赖」。
-3. 在云函数环境变量中配置：
-   - `LLM_API_KEY`：混元 OpenAI 兼容密钥，或其它兼容服务的 Key。
-   - `LLM_BASE_URL`：可选，默认 `https://api.hunyuan.cloud.tencent.com/v1`。
-   - `LLM_MODEL`：可选，默认 `hunyuan-lite`。
-4. 兼容别名：`HUNYUAN_API_KEY`。
-5. 超时已设为 20 秒。若控制台仍显示 3 秒，请手动改为 20 秒，否则会超时并降级 Mock。审核中的小程序版本不要被这次上传覆盖。
+1. 确认云开发环境 `cloud1-d4gudd3p6977a1ca6` 已参加小程序成长计划，控制台 AI 页能看到免费 Token。
+2. 微信开发者工具中右键 `cloudfunctions/character-reply`。
+3. 选择「上传并部署：云端安装依赖」。
+4. 超时改为 60 秒。审核中的小程序版本不要被这次上传覆盖。
+5. 默认不需要 `LLM_API_KEY`。云函数用环境内的 `hunyuan-v3` + `hy3`，扣成长计划额度。
+
+可选环境变量：
+
+- `LLM_PROVIDER`：默认 `hunyuan-v3`。若已升级资源点套餐，可改为 `cloudbase`。
+- `LLM_MODEL`：默认 `hy3`。
+- `LLM_API_KEY` / `LLM_BASE_URL`：仅当 `LLM_PROVIDER=openai` 时使用，作为成长计划之外的备用。
 
 不要把密钥写入代码、日志或 GitHub。ASR 子用户不要复用到 LLM。
 

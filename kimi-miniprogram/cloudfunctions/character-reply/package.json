@@ -5,5 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test"
+  },
+  "dependencies": {
+    "wx-server-sdk": "4.0.2"
   }
 }

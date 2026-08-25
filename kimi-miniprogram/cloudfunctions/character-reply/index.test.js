@@ -2,8 +2,8 @@
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { main, handleReply } = require('./index')
-const { chatCompletions, normalizeCompletionsUrl } = require('./openai')
+const { main, handleReply, getLlmConfig } = require('./index')
+const { chatCompletions, extractText, generateWithFallback, normalizeCompletionsUrl } = require('./llm')
 
 const validJson = JSON.stringify({
   replyEn: 'I used the skill I had practiced. What is your plan?',
@@ -24,6 +24,22 @@ function davidEvent() {
   }
 }
 
+function fakeCloud(generateTextImpl) {
+  return {
+    ai() {
+      return {
+        createModel(provider) {
+          return {
+            generateText(payload) {
+              return generateTextImpl(provider, payload)
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 test('completions url always ends with chat/completions', () => {
   assert.equal(
     normalizeCompletionsUrl('https://api.hunyuan.cloud.tencent.com/v1'),
@@ -35,9 +51,37 @@ test('completions url always ends with chat/completions', () => {
   )
 })
 
+test('default config uses growth-plan hunyuan-v3 without an API key', () => {
+  const originalProvider = process.env.LLM_PROVIDER
+  const originalKey = process.env.LLM_API_KEY
+  const originalHunyuan = process.env.HUNYUAN_API_KEY
+  delete process.env.LLM_PROVIDER
+  delete process.env.LLM_API_KEY
+  delete process.env.HUNYUAN_API_KEY
+  try {
+    const config = getLlmConfig()
+    assert.equal(config.mode, 'cloudbase')
+    assert.equal(config.provider, 'hunyuan-v3')
+    assert.equal(config.model, 'hy3')
+    assert.equal(config.apiKey, undefined)
+  } finally {
+    if (originalProvider !== undefined) process.env.LLM_PROVIDER = originalProvider
+    if (originalKey !== undefined) process.env.LLM_API_KEY = originalKey
+    if (originalHunyuan !== undefined) process.env.HUNYUAN_API_KEY = originalHunyuan
+  }
+})
+
+test('extractText understands CloudBase and OpenAI-shaped responses', () => {
+  assert.equal(extractText({ text: '{"ok":true}' }), '{"ok":true}')
+  assert.equal(extractText({ choices: [{ message: { content: '{"a":1}' } }] }), '{"a":1}')
+  assert.equal(extractText({
+    messages: [{ role: 'user', content: 'hi' }, { role: 'assistant', content: '{"b":2}' }]
+  }), '{"b":2}')
+})
+
 test('handleReply returns strict json fields for david', async () => {
   const result = await handleReply(davidEvent(), {
-    getConfig: () => ({ apiKey: 'test-key', baseUrl: 'https://example.test/v1', model: 'hunyuan-lite' }),
+    getConfig: () => ({ mode: 'cloudbase', provider: 'hunyuan-v3', model: 'hy3' }),
     chatCompletions: async () => validJson
   })
   assert.equal(result.ok, true)
@@ -49,27 +93,35 @@ test('handleReply returns strict json fields for david', async () => {
   assert.equal(result.safety.ok, true)
 })
 
+test('CloudBase hunyuan-v3 path generates david reply from result.text', async () => {
+  const result = await handleReply(davidEvent(), {
+    getConfig: () => ({ mode: 'cloudbase', provider: 'hunyuan-v3', model: 'hy3' }),
+    cloud: fakeCloud(async () => ({ text: validJson }))
+  })
+  assert.equal(result.ok, true)
+  assert.match(result.replyEn, /plan/i)
+})
+
+test('hunyuan-v3 failure retries cloudbase provider', async () => {
+  const providers = []
+  const text = await generateWithFallback({
+    provider: 'hunyuan-v3',
+    model: 'hy3',
+    messages: [],
+    cloud: fakeCloud(async (provider) => {
+      providers.push(provider)
+      if (provider === 'hunyuan-v3') throw Object.assign(new Error('quota'), { code: 'LLM_FAILED' })
+      return { text: validJson }
+    })
+  })
+  assert.deepEqual(providers, ['hunyuan-v3', 'cloudbase'])
+  assert.equal(text, validJson)
+})
+
 test('main does not call the model for other characters', async () => {
   const result = await main({ characterId: 'goliath', profile: { id: 'dad' } })
   assert.equal(result.ok, false)
   assert.equal(result.code, 'UNSUPPORTED_CHARACTER')
-})
-
-test('missing key becomes CONFIG_REQUIRED without leaking secrets', async () => {
-  const original = process.env.LLM_API_KEY
-  const hunyuan = process.env.HUNYUAN_API_KEY
-  delete process.env.LLM_API_KEY
-  delete process.env.HUNYUAN_API_KEY
-  try {
-    const result = await main(davidEvent())
-    assert.equal(result.ok, false)
-    assert.equal(result.code, 'CONFIG_REQUIRED')
-    assert.equal(result.message, '人物回复服务待配置')
-    assert.equal(JSON.stringify(result).includes('sk-'), false)
-  } finally {
-    if (original !== undefined) process.env.LLM_API_KEY = original
-    if (hunyuan !== undefined) process.env.HUNYUAN_API_KEY = hunyuan
-  }
 })
 
 test('chatCompletions reads OpenAI-style message content', async () => {
